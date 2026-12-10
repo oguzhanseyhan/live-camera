@@ -67,7 +67,7 @@
         let origin;
         try{origin=new URL(parentOrigin);}catch(e){return false;}
         const host=origin.hostname;
-        const allowed=origin.protocol==='https:' && (host==='script.google.com' || host==='script.googleusercontent.com' || host.endsWith('.script.googleusercontent.com'));
+        const allowed=origin.protocol==='https:' && (host==='script.google.com' || host==='script.googleusercontent.com' || host.endsWith('.googleusercontent.com'));
         return allowed && token && window.opener;
       }
       function post(type, extra){
