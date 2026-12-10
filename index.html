@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>YEO Canlı Saha Kanıtı</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#eef2f7}
+    *{box-sizing:border-box}
+    body{margin:0;padding:12px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+    .app{max-width:760px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 30px #0f172a14}
+    h1{font-size:23px;margin:0 0 6px}
+    .muted{color:#64748b;line-height:1.45}
+    .test-id{font-weight:700;overflow-wrap:anywhere}
+    .notice{border:1px solid #cbd5e1;background:#f8fafc;padding:11px 12px;border-radius:11px;margin:14px 0;line-height:1.45}
+    .notice.error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+    .notice.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+    video#live{display:block;width:100%;max-height:58vh;min-height:220px;object-fit:cover;background:#0f172a;border-radius:14px;margin-top:14px}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    button{border:0;border-radius:12px;padding:14px 12px;font-size:16px;font-weight:700;cursor:pointer;background:#e2e8f0;color:#172033;min-height:52px}
+    button.primary{background:#14532d;color:#fff}
+    button.danger{background:#991b1b;color:#fff}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .full{grid-column:1/-1}
+    .timer{font-variant-numeric:tabular-nums;font-weight:700;margin-top:8px}
+    .media-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
+    .media-item{border:1px solid #cbd5e1;border-radius:12px;padding:8px;min-width:0}
+    .media-item img,.media-item video{display:block;width:100%;height:115px;object-fit:cover;background:#0f172a;border-radius:8px}
+    .media-name{font-size:12px;overflow-wrap:anywhere;margin:7px 0;color:#475569}
+    .remove{width:100%;min-height:36px;padding:7px;background:#fee2e2;color:#991b1b;font-size:13px}
+    .section-title{margin:20px 0 4px;font-size:17px}
+    .progress{height:8px;background:#e2e8f0;border-radius:100px;overflow:hidden;margin-top:9px}
+    .progress>div{height:100%;width:0;background:#15803d;transition:width .2s}
+    .foot{font-size:12px;color:#64748b;margin-top:14px;line-height:1.45}
+    @media(max-width:480px){body{padding:0;background:#fff}.app{padding:16px;border-radius:0;box-shadow:none}.controls{gap:8px}button{font-size:15px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>YEO Canlı Saha Kanıtı</h1>
+    <div class="muted">Bu ekran yalnızca cihaz kamerasından yeni fotoğraf ve video kaydı alır. Galeri veya Dosyalar seçeneği bulunmaz.</div>
+    <div class="notice" id="contextBox">
+      Test kaydı: <span class="test-id" id="testIdText">Bağlantı kontrol ediliyor…</span>
+    </div>
+
+    <div class="notice" id="statusBox">Kamera henüz başlatılmadı. Başlat düğmesine basınca kamera ve konum izinleri istenebilir.</div>
+    <video id="live" autoplay muted playsinline></video>
+
+    <div class="controls">
+      <button id="startCamera" class="primary full">Kamerayı başlat</button>
+      <button id="takePhoto" disabled>Fotoğraf çek</button>
+      <button id="startVideo" disabled>Video kaydını başlat</button>
+      <button id="stopVideo" class="danger" disabled>Video kaydını bitir</button>
+      <button id="switchCamera" disabled class="full">Ön / arka kamerayı değiştir</button>
+    </div>
+    <div id="recordingTimer" class="timer" hidden>00:00</div>
+
+    <h2 class="section-title">Çekilen kanıtlar</h2>
+    <div class="muted" id="mediaCount">Henüz fotoğraf veya video çekilmedi.</div>
+    <div id="mediaList" class="media-list"></div>
+
+    <div class="notice" id="gpsBox">Konum bilgisi henüz alınmadı. Konum izni verilmezse test gönderimi GPS olmadan yapılabilir.</div>
+    <div class="controls">
+      <button id="sendEvidence" class="primary full" disabled>Kanıtları teste gönder</button>
+      <button id="closePage" class="full">Teste geri dön</button>
+    </div>
+    <div id="uploadProgress" hidden>
+      <div class="muted" id="uploadProgressText">Kanıtlar aktarılıyor…</div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+    <div class="foot">İlk sürüm sınırları: En fazla 10 medya öğesi, video başına en fazla 90 saniye ve 50 MB. En az 1 yeni fotoğraf ve 1 yeni video gereklidir. Kayıt ve yükleme tamamlanmadan bu pencereyi kapatmayın.</div>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+
+  const params = new URLSearchParams(location.search);
+  const testId = params.get('testId') || '';
+  const token = params.get('token') || '';
+  const parentOrigin = params.get('parentOrigin') || '';
+  const protocol = 'YEO_CAMERA_V1';
+  const MAX_MEDIA = 10;
+  const MAX_VIDEO_SECONDS = 90;
+  const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+
+  const el = id => document.getElementById(id);
+  const liveVideo = el('live');
+  const statusBox = el('statusBox');
+  const mediaList = el('mediaList');
+  const media = [];
+  let stream = null;
+  let recorder = null;
+  let videoChunks = [];
+  let recordStartedAt = 0;
+  let recordTimer = null;
+  let facingMode = 'environment';
+  let gpsValue = '';
+  let cameraReady = false;
+  let sending = false;
+  let awaiting = null;
+
+  el('testIdText').textContent = testId || 'Test bağlantısı eksik';
+
+  function showStatus(message, kind){
+    statusBox.textContent = message;
+    statusBox.className = 'notice' + (kind ? ' ' + kind : '');
+  }
+  function sendToParent(type, extra){
+    if(!window.opener || !parentOrigin){
+      showStatus('Bu kamera sayfası taşeron formundan açılmamış. Formdaki “Canlı fotoğraf / video çek” düğmesini kullan.', 'error');
+      return false;
+    }
+    window.opener.postMessage(Object.assign({protocol, type, testId, token}, extra || {}), parentOrigin);
+    return true;
+  }
+  function checkContext(){
+    if(!testId || !token || !parentOrigin || !window.opener){
+      el('startCamera').disabled = true;
+      showStatus('Geçersiz veya eksik bağlantı. Kamera sayfasını doğrudan açma; YEO taşeron formundan başlat.', 'error');
+      return false;
+    }
+    sendToParent('CAMERA_READY', {gpsValue: ''});
+    return true;
+  }
+
+  function updateMediaCount(){
+    const photos = media.filter(x=>x.kind==='photo').length;
+    const videos = media.filter(x=>x.kind==='video').length;
+    el('mediaCount').textContent = media.length + ' kanıt: ' + photos + ' fotoğraf, ' + videos + ' video.';
+    el('sendEvidence').disabled = sending || !(photos >= 1 && videos >= 1);
+  }
+
+  function addMedia(blob, kind, fileName){
+    if(media.length >= MAX_MEDIA){ showStatus('En fazla ' + MAX_MEDIA + ' kanıt eklenebilir.', 'error'); return; }
+    if(!blob || !blob.size){ showStatus('Medya kaydı boş oluştu. Tekrar dene.', 'error'); return; }
+    if(kind==='video' && blob.size > MAX_VIDEO_BYTES){
+      showStatus('Video 50 MB sınırını aştı. Daha kısa bir video çek.', 'error');
+      return;
+    }
+    const item = {
+      id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2,8),
+      kind,
+      blob,
+      name: fileName,
+      mimeType: blob.type || (kind==='photo' ? 'image/jpeg' : 'video/mp4'),
+      size: blob.size,
+      url: URL.createObjectURL(blob)
+    };
+    media.push(item);
+    renderMedia();
+    updateMediaCount();
+    showStatus(kind==='photo' ? 'Yeni fotoğraf çekildi.' : 'Yeni video kaydı hazır.', 'ok');
+  }
+
+  function renderMedia(){
+    mediaList.replaceChildren();
+    media.forEach((item,index)=>{
+      const card=document.createElement('div'); card.className='media-item';
+      const preview = item.kind==='photo' ? document.createElement('img') : document.createElement('video');
+      preview.src=item.url;
+      if(item.kind==='video'){ preview.controls=true; preview.playsInline=true; }
+      card.appendChild(preview);
+      const name=document.createElement('div'); name.className='media-name';
+      name.textContent=(item.kind==='photo'?'Fotoğraf ':'Video ')+(index+1)+' · '+(item.size/1024/1024).toFixed(1)+' MB';
+      card.appendChild(name);
+      const remove=document.createElement('button'); remove.className='remove'; remove.type='button'; remove.textContent='Bu kanıtı kaldır';
+      remove.addEventListener('click',()=>{
+        if(sending) return;
+        URL.revokeObjectURL(item.url);
+        media.splice(index,1); renderMedia(); updateMediaCount();
+      });
+      card.appendChild(remove); mediaList.appendChild(card);
+    });
+  }
+
+  async function startCamera(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showStatus('Bu tarayıcı canlı kamera erişimini desteklemiyor. Güncel Safari veya Chrome kullan.', 'error');
+      return;
+    }
+    el('startCamera').disabled=true;
+    showStatus('Kamera izni bekleniyor…');
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720}},
+        audio:true
+      });
+    }catch(audioError){
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({
+          video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720}},
+          audio:false
+        });
+        showStatus('Kamera açıldı. Mikrofon izni alınamadığı için video sessiz kaydedilecek.', '');
+      }catch(videoError){
+        el('startCamera').disabled=false;
+        showStatus('Kamera açılamadı: ' + (videoError.message || videoError) + '. Tarayıcı ayarlarından kamera iznini aç.', 'error');
+        return;
+      }
+    }
+    liveVideo.srcObject=stream;
+    try{ await liveVideo.play(); }catch(e){}
+    cameraReady=true;
+    el('takePhoto').disabled=false;
+    el('startVideo').disabled=false;
+    el('switchCamera').disabled=false;
+    el('startCamera').textContent='Kamera açık';
+    showStatus('Kamera hazır. Birden fazla fotoğraf ve video çekebilirsin.', 'ok');
+    requestGps();
+  }
+
+  function requestGps(){
+    if(!navigator.geolocation){
+      el('gpsBox').textContent='Bu tarayıcı konum hizmetini desteklemiyor.';
+      sendToParent('GPS_RESULT',{gpsValue:'KONUM ALINAMADI: Tarayıcı konumu desteklemiyor.'});
+      return;
+    }
+    el('gpsBox').textContent='Konum alınıyor…';
+    navigator.geolocation.getCurrentPosition(position=>{
+      const c=position.coords;
+      gpsValue=c.latitude+', '+c.longitude+' (±'+Math.round(c.accuracy)+' m)';
+      el('gpsBox').textContent='Konum alındı: '+gpsValue;
+      sendToParent('GPS_RESULT',{gpsValue});
+    },error=>{
+      const reason = error.code===1?'Konum izni verilmedi.':error.code===2?'Konum belirlenemedi.':'Konum alma işlemi zaman aşımına uğradı.';
+      el('gpsBox').textContent=reason+' Test gönderimi GPS olmadan devam edebilir.';
+      sendToParent('GPS_RESULT',{gpsValue:'KONUM ALINAMADI: '+reason});
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }
+
+  function takePhoto(){
+    if(!cameraReady || !liveVideo.videoWidth){ showStatus('Önce kamerayı başlat.', 'error'); return; }
+    const canvas=document.createElement('canvas');
+    const maxWidth=1920;
+    const scale=Math.min(1,maxWidth/liveVideo.videoWidth);
+    canvas.width=Math.round(liveVideo.videoWidth*scale);
+    canvas.height=Math.round(liveVideo.videoHeight*scale);
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.drawImage(liveVideo,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>{
+      if(blob) addMedia(blob,'photo','YEO_'+testId+'_PHOTO_'+(media.length+1)+'.jpg');
+      else showStatus('Fotoğraf oluşturulamadı. Tekrar dene.','error');
+    },'image/jpeg',0.88);
+  }
+
+  function supportedVideoMime(){
+    if(!window.MediaRecorder) return '';
+    const options=[
+      'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+      'video/mp4',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    return options.find(type=>MediaRecorder.isTypeSupported(type)) || '';
+  }
+
+  function startVideo(){
+    if(!stream){ showStatus('Önce kamerayı başlat.', 'error'); return; }
+    if(!window.MediaRecorder){ showStatus('Bu tarayıcı video kaydını desteklemiyor. Güncel Safari veya Chrome kullan.', 'error'); return; }
+    const mimeType=supportedVideoMime();
+    if(!mimeType){ showStatus('Tarayıcı için uygun video biçimi bulunamadı.', 'error'); return; }
+    videoChunks=[];
+    try{
+      recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:1400000,audioBitsPerSecond:96000});
+    }catch(error){
+      try{recorder=new MediaRecorder(stream);}catch(e){showStatus('Video kaydı başlatılamadı: '+e.message,'error');return;}
+    }
+    recorder.ondataavailable=event=>{if(event.data && event.data.size) videoChunks.push(event.data);};
+    recorder.onerror=event=>showStatus('Video kayıt hatası: '+(event.error?.message||'Bilinmeyen hata'),'error');
+    recorder.onstop=()=>{
+      clearInterval(recordTimer);
+      el('recordingTimer').hidden=true;
+      el('startVideo').disabled=false;
+      el('stopVideo').disabled=true;
+      const type=recorder.mimeType || mimeType || 'video/mp4';
+      const blob=new Blob(videoChunks,{type});
+      videoChunks=[];
+      addMedia(blob,'video','YEO_'+testId+'_VIDEO_'+(media.length+1)+(type.includes('webm')?'.webm':'.mp4'));
+      recorder=null;
+    };
+    recorder.start(1000);
+    recordStartedAt=Date.now();
+    el('startVideo').disabled=true;
+    el('stopVideo').disabled=false;
+    el('recordingTimer').hidden=false;
+    recordTimer=setInterval(()=>{
+      const seconds=Math.floor((Date.now()-recordStartedAt)/1000);
+      el('recordingTimer').textContent='Kayıt: '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+      if(seconds>=MAX_VIDEO_SECONDS) stopVideo();
+    },250);
+    showStatus('Video kaydediliyor. En fazla '+MAX_VIDEO_SECONDS+' saniye.','');
+  }
+
+  function stopVideo(){
+    if(recorder && recorder.state!=='inactive') recorder.stop();
+  }
+
+  async function switchCamera(){
+    if(!cameraReady) return;
+    facingMode=facingMode==='environment'?'user':'environment';
+    const old=stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720}},audio:old && old.getAudioTracks().length>0});
+      liveVideo.srcObject=stream; await liveVideo.play();
+      old.getTracks().forEach(t=>t.stop());
+      showStatus(facingMode==='environment'?'Arka kamera açık.':'Ön kamera açık.','ok');
+    }catch(error){
+      facingMode=facingMode==='environment'?'user':'environment';
+      stream=old;
+      showStatus('Kamera değiştirilemedi: '+error.message,'error');
+    }
+  }
+
+  function sendEvidence(){
+    if(sending) return;
+    const photos=media.filter(x=>x.kind==='photo').length;
+    const videos=media.filter(x=>x.kind==='video').length;
+    if(photos<1 || videos<1){ showStatus('En az bir yeni fotoğraf ve bir yeni video çekmelisin. Galeriden dosya seçilemez.','error');return; }
+    if(!window.opener){showStatus('Ana taşeron formu bulunamadı. Bu pencereyi kapatıp form üzerinden tekrar başlat.','error');return;}
+    sending=true;
+    el('sendEvidence').disabled=true;
+    el('closePage').disabled=true;
+    el('uploadProgress').hidden=false;
+    showStatus('Çekilen kanıtlar ana taşeron formuna aktarılıyor. Bu pencereyi kapatma.');
+    let completed=0;
+    function sendNext(index){
+      if(index>=media.length){
+        sendToParent('MEDIA_TRANSFER_COMPLETE',{gpsValue,mediaCount:media.length});
+        el('uploadProgressText').textContent='Kanıtlar ana forma aktarıldı; Drive kaydı tamamlanıyor…';
+        el('progressBar').style.width='100%';
+        return;
+      }
+      const item=media[index];
+      el('uploadProgressText').textContent='Kanıt aktarılıyor: '+(index+1)+' / '+media.length;
+      awaiting=item.id;
+      const sent=sendToParent('MEDIA_FILE',{mediaId:item.id,mediaKind:item.kind,fileName:item.name,mimeType:item.mimeType,totalBytes:item.size,blob:item.blob,index:index+1,total:media.length});
+      if(!sent){sending=false;el('sendEvidence').disabled=false;return;}
+      const timeout=setTimeout(()=>{
+        if(awaiting===item.id){
+          awaiting=null;sending=false;el('sendEvidence').disabled=false;el('closePage').disabled=false;
+          showStatus('Aktarım yanıtı gelmedi. İnternet bağlantısını kontrol et ve kanıtları yeniden gönder.','error');
+        }
+      },180000);
+      window.__ackTimeout=timeout;
+    }
+    window.__onMediaAck=function(data){
+      if(!awaiting || data.mediaId!==awaiting) return;
+      clearTimeout(window.__ackTimeout); awaiting=null;
+      if(!data.ok){sending=false;el('sendEvidence').disabled=false;el('closePage').disabled=false;showStatus('Kanıt yüklenemedi: '+(data.message||'Bilinmeyen hata'),'error');return;}
+      completed++;
+      el('progressBar').style.width=Math.round(completed/media.length*100)+'%';
+      sendNext(completed);
+    };
+    sendNext(0);
+  }
+
+  window.addEventListener('message',event=>{
+    if(event.source!==window.opener) return;
+    if(parentOrigin && event.origin!==parentOrigin) return;
+    const data=event.data||{};
+    if(data.protocol!==protocol || data.testId!==testId || data.token!==token) return;
+    if(data.type==='MEDIA_ACK' && typeof window.__onMediaAck==='function') window.__onMediaAck(data);
+    if(data.type==='FINALIZE_ACK'){
+      if(data.ok){showStatus('Fotoğraf ve video kanıtları test kaydına başarıyla eklendi. Bu pencereyi kapatabilirsin.','ok');el('closePage').textContent='Pencereyi kapat';el('closePage').onclick=()=>window.close();}
+      else{sending=false;el('sendEvidence').disabled=false;el('closePage').disabled=false;showStatus('Test kaydı tamamlanamadı: '+(data.message||'Bilinmeyen hata'),'error');}
+    }
+  });
+
+  el('startCamera').addEventListener('click',startCamera);
+  el('takePhoto').addEventListener('click',takePhoto);
+  el('startVideo').addEventListener('click',startVideo);
+  el('stopVideo').addEventListener('click',stopVideo);
+  el('switchCamera').addEventListener('click',switchCamera);
+  el('sendEvidence').addEventListener('click',sendEvidence);
+  el('closePage').addEventListener('click',()=>window.close());
+
+  window.addEventListener('beforeunload',()=>{
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    media.forEach(x=>URL.revokeObjectURL(x.url));
+  });
+
+  checkContext();
+})();
+</script>
+</body>
+</html>
