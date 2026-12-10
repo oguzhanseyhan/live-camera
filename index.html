@@ -6,72 +6,184 @@
   <meta name="theme-color" content="#0f172a">
   <title>YEO Canlı Saha Kanıtı</title>
   <style>
-    :root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#eef2f7}
-    *{box-sizing:border-box}
-    body{margin:0;padding:12px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-    .app{max-width:760px;margin:0 auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 30px #0f172a14}
-    h1{font-size:23px;margin:0 0 6px}
-    .muted{color:#64748b;line-height:1.45}
-    .test-id{font-weight:700;overflow-wrap:anywhere}
-    .notice{border:1px solid #cbd5e1;background:#f8fafc;padding:11px 12px;border-radius:11px;margin:14px 0;line-height:1.45}
-    .notice.error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
-    .notice.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
-    video#live{display:block;width:100%;max-height:58vh;min-height:220px;object-fit:cover;background:#0f172a;border-radius:14px;margin-top:14px}
-    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-    button{border:0;border-radius:12px;padding:14px 12px;font-size:16px;font-weight:700;cursor:pointer;background:#e2e8f0;color:#172033;min-height:52px}
-    button.primary{background:#14532d;color:#fff}
-    button.danger{background:#991b1b;color:#fff}
-    button:disabled{opacity:.45;cursor:not-allowed}
-    .full{grid-column:1/-1}
-    .timer{font-variant-numeric:tabular-nums;font-weight:700;margin-top:8px}
-    .media-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
-    .media-item{border:1px solid #cbd5e1;border-radius:12px;padding:8px;min-width:0}
-    .media-item img,.media-item video{display:block;width:100%;height:115px;object-fit:cover;background:#0f172a;border-radius:8px}
-    .media-name{font-size:12px;overflow-wrap:anywhere;margin:7px 0;color:#475569}
-    .remove{width:100%;min-height:36px;padding:7px;background:#fee2e2;color:#991b1b;font-size:13px}
-    .section-title{margin:20px 0 4px;font-size:17px}
-    .progress{height:8px;background:#e2e8f0;border-radius:100px;overflow:hidden;margin-top:9px}
-    .progress>div{height:100%;width:0;background:#15803d;transition:width .2s}
-    .foot{font-size:12px;color:#64748b;margin-top:14px;line-height:1.45}
-    @media(max-width:480px){body{padding:0;background:#fff}.app{padding:16px;border-radius:0;box-shadow:none}.controls{gap:8px}button{font-size:15px}}
-  </style>
+  :root{
+    color-scheme:light;
+    --ink:#172b43;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --page:#f3f6fa;
+    --navy:#12304c;
+    --blue:#1d5c86;
+    --teal:#087f79;
+    --red:#b42318;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px 16px 40px;background:var(--page);color:var(--ink)}
+  button{font:inherit}
+  .app{width:min(100%,760px);margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+  .brand-mark{width:44px;height:44px;border-radius:13px;background:var(--navy);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:850;letter-spacing:.08em;box-shadow:0 5px 14px #12304c22}
+  .brand-copy{min-width:0}
+  .brand-kicker{font-size:10px;letter-spacing:.15em;font-weight:800;color:var(--teal);text-transform:uppercase;margin:0 0 3px}
+  h1{font-size:clamp(22px,4vw,28px);letter-spacing:-.035em;line-height:1.15;margin:0;color:var(--navy)}
+  .intro{font-size:13px;color:var(--muted);line-height:1.55;margin:5px 0 0}
+  .context{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin-bottom:14px;background:#eaf1f7;border:1px solid #d8e3ed;border-radius:14px}
+  .context-label{font-size:10px;font-weight:800;letter-spacing:.12em;color:#5a7186;text-transform:uppercase;margin-bottom:4px}
+  .test-id{display:block;color:var(--navy);font-size:14px;font-weight:750;overflow-wrap:anywhere}
+  .context-tag{flex:none;border:1px solid #cbd9e5;background:#fff;color:#536b80;padding:6px 9px;border-radius:999px;font-size:10px;font-weight:750}
+  .notice{padding:12px 14px;border-radius:12px;border:1px solid #dbe5ed;background:#fff;color:#52677b;font-size:13px;line-height:1.5;margin:0 0 15px}
+  .notice.error{border-color:#f1c5c1;background:#fff5f4;color:#9c2e26}
+  .notice.ok{border-color:#b9e0d7;background:#f1fbf8;color:#17685f}
+  .workspace{display:grid;gap:15px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 5px 18px #172b4308}
+  .panel-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .step{width:30px;height:30px;flex:none;border-radius:9px;background:#e7f1f5;color:var(--blue);display:grid;place-items:center;font-weight:850;font-size:12px}
+  .panel-head h2{font-size:16px;letter-spacing:-.015em;color:var(--navy);margin:1px 0 3px}
+  .panel-head p{font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+  .camera-frame{padding:7px;border-radius:14px;background:#111f2d;border:1px solid #1e3447}
+  video#live{display:block;width:100%;height:min(58vh,430px);min-height:230px;object-fit:cover;background:#172b3d;border-radius:9px}
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+  button{min-height:47px;border:1px solid #d8e2ea;border-radius:11px;padding:11px 13px;background:#f8fafc;color:#28445d;font-size:13px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+  button:hover:not(:disabled){border-color:#9eb5c7;background:#f0f5f8}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  button.primary:hover:not(:disabled){background:#1d496b;border-color:#1d496b}
+  button.accent{background:#eaf6f3;border-color:#c6e5dc;color:#086c63}
+  button.danger{background:#fff2f1;border-color:#f0cfcb;color:#a32c23}
+  button.danger:hover:not(:disabled){background:#ffe8e6;border-color:#e8b8b2}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  .full{grid-column:1/-1}
+  .timer{display:inline-flex;align-items:center;margin-top:11px;padding:7px 10px;border-radius:8px;background:#fff1f0;color:#a32c23;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .media-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .media-head .panel-head{margin:0}
+  .count-pill{flex:none;padding:6px 9px;border-radius:999px;background:#edf3f7;color:#426078;font-size:11px;font-weight:750}
+  .media-empty{border:1px dashed #cad6df;border-radius:12px;padding:19px 14px;text-align:center;color:#7b8d9d;font-size:12px;line-height:1.5;background:#fafcfd}
+  .media-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px}
+  .media-item{min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+  .media-item img,.media-item video{display:block;width:100%;height:125px;object-fit:cover;background:#142536;border-radius:8px}
+  .media-name{font-size:11px;line-height:1.4;overflow-wrap:anywhere;margin:8px 1px;color:#52677b}
+  .remove{width:100%;min-height:34px;padding:7px;background:#fff4f3;border-color:#f1d4d0;color:#a32c23;font-size:11px}
+  .gps-line{display:flex;align-items:flex-start;gap:11px}
+  .gps-icon{width:30px;height:30px;flex:none;border-radius:9px;background:#edf5f7;color:var(--teal);display:grid;place-items:center;font-size:15px}
+  .gps-copy strong{display:block;font-size:13px;color:var(--navy);margin:1px 0 3px}
+  .gps-copy span{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+  .send-panel{padding:15px;background:#f8fafc;border:1px solid var(--line);border-radius:14px}
+  .send-panel .muted{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+  .progress{height:7px;background:#e7edf2;border-radius:100px;overflow:hidden;margin-top:10px}
+  .progress>div{height:100%;width:0;background:var(--teal);transition:width .2s}
+  .foot{font-size:11px;color:#8292a1;line-height:1.55;margin:15px 2px 0}
+  .return-button{width:100%;margin-top:12px;background:transparent;border-color:transparent;color:#647b8e}
+  .return-button:hover:not(:disabled){background:#eaf0f5;border-color:#e1e8ee}
+  .invalid-help{padding:18px;border:1px solid #ead8b2;background:#fffbf1;border-radius:15px;margin:15px 0}
+  .invalid-help strong{display:block;font-size:14px;color:#805b1b;margin-bottom:5px}
+  .invalid-help p{font-size:12px;color:#7c6a4a;line-height:1.55;margin:0}
+  [hidden]{display:none!important}
+  @media(max-width:520px){
+    body{padding:18px 12px 28px}
+    .brand{margin-bottom:15px}
+    .panel{padding:14px;border-radius:14px}
+    .context{padding:12px}
+    .controls{gap:8px}
+    button{font-size:12px;padding:10px}
+    video#live{height:42vh;min-height:215px}
+    .media-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
 </head>
 <body>
   <main class="app">
-    <h1>YEO Canlı Saha Kanıtı</h1>
-    <div class="muted">Bu ekran yalnızca cihaz kamerasından yeni fotoğraf ve video kaydı alır. Galeri veya Dosyalar seçeneği bulunmaz.</div>
-    <div class="notice" id="contextBox">
-      Test kaydı: <span class="test-id" id="testIdText">Bağlantı kontrol ediliyor…</span>
+    <header class="brand">
+      <div class="brand-mark" aria-label="YEO">YEO</div>
+      <div class="brand-copy">
+        <div class="brand-kicker">Saha test ve doğrulama</div>
+        <h1>Canlı saha kanıtı</h1>
+        <p class="intro">Test sırasında çekilen fotoğraf ve videoları ilgili test kaydına ekle.</p>
+      </div>
+    </header>
+
+    <section class="context" id="contextBox">
+      <div>
+        <div class="context-label">Test oturumu</div>
+        <span class="test-id" id="testIdText">Bağlantı kontrol ediliyor…</span>
+      </div>
+      <span class="context-tag">YEO · SAHA</span>
+    </section>
+
+    <div class="notice" id="statusBox">Kamera henüz başlatılmadı. Başlat düğmesine bastığında kamera ve mikrofon izinleri istenebilir.</div>
+
+    <div id="invalidHelp" class="invalid-help" hidden>
+      <strong>Bu ekran test formundan açılmalı.</strong>
+      <p>Kamera oturumu, seçtiğin ekipman ve test kaydıyla güvenli şekilde eşleştirilir. Önce YEO taşeron test formuna dön ve “Canlı fotoğraf / video çek” düğmesini kullan.</p>
     </div>
 
-    <div class="notice" id="statusBox">Kamera henüz başlatılmadı. Başlat düğmesine basınca kamera ve konum izinleri istenebilir.</div>
-    <video id="live" autoplay muted playsinline></video>
+    <div id="cameraWorkspace" class="workspace" hidden>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">01</span>
+          <div>
+            <h2>Kamera kaydı</h2>
+            <p>Önce kamerayı aç. Yeni fotoğraf çekebilir ve video kaydını başlatıp durdurabilirsin.</p>
+          </div>
+        </div>
+        <div class="camera-frame">
+          <video id="live" autoplay muted playsinline></video>
+        </div>
+        <div class="controls">
+          <button id="startCamera" class="primary full">Kamerayı başlat</button>
+          <button id="takePhoto" disabled>Fotoğraf çek</button>
+          <button id="startVideo" disabled class="accent">Video kaydını başlat</button>
+          <button id="stopVideo" disabled class="danger">Video kaydını bitir</button>
+          <button id="switchCamera" disabled class="full">Ön / arka kamerayı değiştir</button>
+        </div>
+        <div id="recordingTimer" class="timer" hidden>00:00</div>
+      </section>
 
-    <div class="controls">
-      <button id="startCamera" class="primary full">Kamerayı başlat</button>
-      <button id="takePhoto" disabled>Fotoğraf çek</button>
-      <button id="startVideo" disabled>Video kaydını başlat</button>
-      <button id="stopVideo" class="danger" disabled>Video kaydını bitir</button>
-      <button id="switchCamera" disabled class="full">Ön / arka kamerayı değiştir</button>
-    </div>
-    <div id="recordingTimer" class="timer" hidden>00:00</div>
+      <section class="panel">
+        <div class="media-head">
+          <div class="panel-head">
+            <span class="step">02</span>
+            <div>
+              <h2>Çekilen kanıtlar</h2>
+              <p>Göndermeden önce fotoğraf ve videoları kontrol et.</p>
+            </div>
+          </div>
+          <span class="count-pill" id="mediaCount">0 kanıt</span>
+        </div>
+        <div id="mediaEmpty" class="media-empty">Henüz kanıt eklenmedi.<br>Çektiğin fotoğraf ve videolar burada görünecek.</div>
+        <div id="mediaList" class="media-list"></div>
+      </section>
 
-    <h2 class="section-title">Çekilen kanıtlar</h2>
-    <div class="muted" id="mediaCount">Henüz fotoğraf veya video çekilmedi.</div>
-    <div id="mediaList" class="media-list"></div>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">03</span>
+          <div>
+            <h2>Konum bilgisi</h2>
+            <p>Testin yapıldığı saha konumu otomatik alınmaya çalışılır.</p>
+          </div>
+        </div>
+        <div class="gps-line">
+          <div class="gps-icon">⌖</div>
+          <div class="gps-copy">
+            <strong>GPS konumu</strong>
+            <span id="gpsBox">Konum bilgisi henüz alınmadı. Konum izni verilmezse test GPS olmadan gönderilebilir.</span>
+          </div>
+        </div>
+      </section>
 
-    <div class="notice" id="gpsBox">Konum bilgisi henüz alınmadı. Konum izni verilmezse test gönderimi GPS olmadan yapılabilir.</div>
-    <div class="controls">
-      <button id="sendEvidence" class="primary full" disabled>Kanıtları teste gönder</button>
-      <button id="closePage" class="full">Teste geri dön</button>
+      <section class="send-panel">
+        <p class="muted">Kanıtları gönderdiğinde fotoğraf ve videolar seçili test kaydına eklenecek. Aktarım bitene kadar bu pencereyi kapatma.</p>
+        <button id="sendEvidence" class="primary full" disabled>Kanıtları teste gönder</button>
+        <div id="uploadProgress" hidden>
+          <div class="muted" id="uploadProgressText">Kanıtlar aktarılıyor…</div>
+          <div class="progress"><div id="progressBar"></div></div>
+        </div>
+      </section>
+      <p class="foot">En fazla 10 medya öğesi eklenebilir. Video başına sınır 90 saniye ve 50 MB’tır. En az 1 yeni fotoğraf ve 1 yeni video gereklidir. Galeriden veya Dosyalar’dan dosya seçilemez.</p>
     </div>
-    <div id="uploadProgress" hidden>
-      <div class="muted" id="uploadProgressText">Kanıtlar aktarılıyor…</div>
-      <div class="progress"><div id="progressBar"></div></div>
-    </div>
-    <div class="foot">İlk sürüm sınırları: En fazla 10 medya öğesi, video başına en fazla 90 saniye ve 50 MB. En az 1 yeni fotoğraf ve 1 yeni video gereklidir. Kayıt ve yükleme tamamlanmadan bu pencereyi kapatmayın.</div>
+
+    <button id="closePage" class="return-button">Teste geri dön</button>
   </main>
-
 <script>
 (function(){
   'use strict';
@@ -117,10 +229,14 @@
   }
   function checkContext(){
     if(!testId || !token || !parentOrigin || !window.opener){
-      el('startCamera').disabled = true;
-      showStatus('Geçersiz veya eksik bağlantı. Kamera sayfasını doğrudan açma; YEO taşeron formundan başlat.', 'error');
+      el('cameraWorkspace').hidden = true;
+      el('invalidHelp').hidden = false;
+      el('closePage').textContent = 'Pencereyi kapat';
+      showStatus('Test oturumu doğrulanamadı. Kamera henüz açılmadı.', 'error');
       return false;
     }
+    el('cameraWorkspace').hidden = false;
+    el('invalidHelp').hidden = true;
     sendToParent('CAMERA_READY', {gpsValue: ''});
     return true;
   }
@@ -128,7 +244,8 @@
   function updateMediaCount(){
     const photos = media.filter(x=>x.kind==='photo').length;
     const videos = media.filter(x=>x.kind==='video').length;
-    el('mediaCount').textContent = media.length + ' kanıt: ' + photos + ' fotoğraf, ' + videos + ' video.';
+    el('mediaCount').textContent = media.length + ' kanıt · ' + photos + ' fotoğraf · ' + videos + ' video';
+    el('mediaEmpty').hidden = media.length > 0;
     el('sendEvidence').disabled = sending || !(photos >= 1 && videos >= 1);
   }
 
