@@ -54,7 +54,7 @@
       const guidance = document.getElementById('guidance');
       const timer = document.getElementById('timer');
       const MAX_VIDEO_SECONDS = 90;
-      const MAX_VIDEO_BYTES = 9 * 1024 * 1024;
+      const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
       let stream = null;
       let recorder = null;
       let chunks = [];
@@ -81,7 +81,7 @@
           status('Bu tarayıcı kamera erişimini desteklemiyor. Güncel Safari veya Chrome ile tekrar dene.','error');return;
         }
         try{
-          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
           camera.srcObject=stream;
           await camera.play();
           actionButton.disabled=false;
@@ -110,7 +110,7 @@
         const mime=videoMime();
         if(!window.MediaRecorder || !mime){status('Bu tarayıcı video kaydını desteklemiyor. Güncel Safari veya Chrome kullan.','error');return;}
         chunks=[];
-        try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:650000});}
+        try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1200000});}
         catch(e){try{recorder=new MediaRecorder(stream);}catch(err){status('Video kaydı başlatılamadı: '+err.message,'error');return;}}
         recorder.ondataavailable=function(event){if(event.data&&event.data.size)chunks.push(event.data);};
         recorder.onerror=function(event){status('Video kayıt hatası: '+(event.error&&event.error.message||'Bilinmeyen hata'),'error');};
@@ -122,7 +122,7 @@
           if(blob.size>MAX_VIDEO_BYTES){status('Video 9 MB sınırını aştı. Daha kısa bir kayıt çek.','error');return;}
           sendMedia(blob,'video','YEO_Saha_Videosu_'+Date.now()+(type.indexOf('webm')>=0?'.webm':'.mp4'));
         };
-        recorder.start(1000);startedAt=Date.now();actionButton.textContent='Kaydı bitir';actionButton.classList.add('stop');
+        recorder.start();startedAt=Date.now();actionButton.textContent='Kaydı bitir';actionButton.classList.add('stop');
         timer.hidden=false;
         timerHandle=setInterval(function(){
           const seconds=Math.floor((Date.now()-startedAt)/1000);
