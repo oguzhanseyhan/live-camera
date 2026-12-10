@@ -61,6 +61,7 @@
       let startedAt = 0;
       let timerHandle = null;
       let sent = false;
+      let cancelled = false;
 
       function status(text, type){statusBox.textContent=text;statusBox.className='status'+(type?' '+type:'');}
       function validParent(){
@@ -81,7 +82,7 @@
           status('Bu tarayıcı kamera erişimini desteklemiyor. Güncel Safari veya Chrome ile tekrar dene.','error');return;
         }
         try{
-          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false});
+          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60,max:60}},audio:false});
           camera.srcObject=stream;
           await camera.play();
           actionButton.disabled=false;
@@ -110,19 +111,51 @@
         const mime=videoMime();
         if(!window.MediaRecorder || !mime){status('Bu tarayıcı video kaydını desteklemiyor. Güncel Safari veya Chrome kullan.','error');return;}
         chunks=[];
-        try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3000000});}
+        try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000});}
         catch(e){try{recorder=new MediaRecorder(stream);}catch(err){status('Video kaydı başlatılamadı: '+err.message,'error');return;}}
-        recorder.ondataavailable=function(event){if(event.data&&event.data.size)chunks.push(event.data);};
+        recorder.ondataavailable=function(event){
+          if(!event.data || !event.data.size)return;
+          chunks.push(event.data);
+
+          // 15 MB sınırına yaklaşınca son parçayı da güvenle tamamlamak için
+          // kaydı otomatik durdur. Böylece kullanıcı tüm kaydı kaybetmez.
+          const totalBytes=chunks.reduce((sum,part)=>sum+part.size,0);
+          if(totalBytes>=MAX_VIDEO_BYTES-1024*1024 && recorder && recorder.state==='recording'){
+            status('Video boyut sınırına yaklaştı. Kayıt güvenli şekilde tamamlanıyor.','');
+            stopVideo();
+          }
+        };
         recorder.onerror=function(event){status('Video kayıt hatası: '+(event.error&&event.error.message||'Bilinmeyen hata'),'error');};
         recorder.onstop=function(){
-          if(timerHandle)clearInterval(timerHandle);timer.hidden=true;
-          actionButton.disabled=false;actionButton.classList.remove('stop');actionButton.textContent='Video kaydını başlat';
-          const type=recorder.mimeType||mime||'video/mp4';
-          const blob=new Blob(chunks,{type:type});chunks=[];recorder=null;
-          if(blob.size>MAX_VIDEO_BYTES){status('Video 15 MB sınırını aştı. Daha kısa bir kayıt çek.','error');return;}
+          if(timerHandle)clearInterval(timerHandle);
+          timerHandle=null;
+          timer.hidden=true;
+          actionButton.disabled=false;
+          actionButton.classList.remove('stop');
+          actionButton.textContent='Video kaydını başlat';
+
+          const stoppedRecorder=recorder;
+          const type=(stoppedRecorder&&stoppedRecorder.mimeType)||mime||'video/mp4';
+          const blob=new Blob(chunks,{type:type});
+          chunks=[];
+          recorder=null;
+
+          // MediaRecorder.stop() iptalde de onstop üretir. İptal edilmiş
+          // kayıt kesinlikle taşeron formuna gönderilmemelidir.
+          if(cancelled){
+            cancelled=false;
+            return;
+          }
+
+          if(blob.size>MAX_VIDEO_BYTES){
+            status('Video 15 MB sınırını aştı. Daha kısa bir kayıt çek.','error');
+            return;
+          }
+
           sendMedia(blob,'video','YEO_Saha_Videosu_'+Date.now()+(type.indexOf('webm')>=0?'.webm':'.mp4'));
         };
-        recorder.start();startedAt=Date.now();actionButton.textContent='Kaydı bitir';actionButton.classList.add('stop');
+        cancelled=false;
+        recorder.start(1000);startedAt=Date.now();actionButton.textContent='Kaydı bitir';actionButton.classList.add('stop');
         timer.hidden=false;
         timerHandle=setInterval(function(){
           const seconds=Math.floor((Date.now()-startedAt)/1000);
@@ -143,7 +176,14 @@
         closeSoon();
       }
       actionButton.addEventListener('click',function(){if(mode==='photo')capturePhoto();else if(mode==='video')toggleVideo();});
-      cancelButton.addEventListener('click',function(){post('CAMERA_CANCELLED');if(recorder&&recorder.state!=='inactive')stopVideo();stopStream();window.close();});
+      cancelButton.addEventListener('click',function(){
+        cancelled=true;
+        post('CAMERA_CANCELLED');
+        if(recorder&&recorder.state!=='inactive')stopVideo();
+        chunks=[];
+        stopStream();
+        window.close();
+      });
       function stopStream(){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}}
       window.addEventListener('pagehide',stopStream);
       if(!['photo','video'].includes(mode)||!validParent()){
