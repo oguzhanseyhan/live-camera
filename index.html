@@ -82,7 +82,7 @@
           status('Bu tarayıcı kamera erişimini desteklemiyor. Güncel Safari veya Chrome ile tekrar dene.','error');return;
         }
         try{
-          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},audio:false});
+          stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
           camera.srcObject=stream;
           await camera.play();
           actionButton.disabled=false;
@@ -111,7 +111,7 @@
         const mime=videoMime();
         if(!window.MediaRecorder || !mime){status('Bu tarayıcı video kaydını desteklemiyor. Güncel Safari veya Chrome kullan.','error');return;}
         chunks=[];
-        try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000});}
+        try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1000000});}
         catch(e){try{recorder=new MediaRecorder(stream);}catch(err){status('Video kaydı başlatılamadı: '+err.message,'error');return;}}
         recorder.ondataavailable=function(event){
           if(!event.data || !event.data.size)return;
