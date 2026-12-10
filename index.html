@@ -55,6 +55,7 @@
   button:disabled{opacity:.42;cursor:not-allowed}
   .full{grid-column:1/-1}
   .timer{display:inline-flex;align-items:center;margin-top:11px;padding:7px 10px;border-radius:8px;background:#fff1f0;color:#a32c23;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .camera-switch{min-height:37px;padding:7px 10px;background:transparent;border-color:transparent;color:#657c90;font-size:11px;font-weight:650}
   .media-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
   .media-head .panel-head{margin:0}
   .count-pill{flex:none;padding:6px 9px;border-radius:999px;background:#edf3f7;color:#426078;font-size:11px;font-weight:750}
@@ -123,7 +124,7 @@
           <span class="step">01</span>
           <div>
             <h2>Kamera kaydı</h2>
-            <p>Önce kamerayı aç. Yeni fotoğraf çekebilir ve video kaydını başlatıp durdurabilirsin.</p>
+            <p>Kamera görüntüsü yalnızca bu ekranda önizlenir. Video, “Video kaydet” düğmesine bastığında kayda alınır.</p>
           </div>
         </div>
         <div class="camera-frame">
@@ -132,9 +133,8 @@
         <div class="controls">
           <button id="startCamera" class="primary full">Kamerayı başlat</button>
           <button id="takePhoto" disabled>Fotoğraf çek</button>
-          <button id="startVideo" disabled class="accent">Video kaydını başlat</button>
-          <button id="stopVideo" disabled class="danger">Video kaydını bitir</button>
-          <button id="switchCamera" disabled class="full">Ön / arka kamerayı değiştir</button>
+          <button id="startVideo" disabled class="accent">Video kaydet</button>
+          <button id="switchCamera" disabled class="full camera-switch">Kamerayı değiştir</button>
         </div>
         <div id="recordingTimer" class="timer" hidden>00:00</div>
       </section>
@@ -374,6 +374,10 @@
   }
 
   function startVideo(){
+    if(recorder && recorder.state!=='inactive'){
+      stopVideo();
+      return;
+    }
     if(!stream){ showStatus('Önce kamerayı başlat.', 'error'); return; }
     if(!window.MediaRecorder){ showStatus('Bu tarayıcı video kaydını desteklemiyor. Güncel Safari veya Chrome kullan.', 'error'); return; }
     const mimeType=supportedVideoMime();
@@ -390,7 +394,10 @@
       clearInterval(recordTimer);
       el('recordingTimer').hidden=true;
       el('startVideo').disabled=false;
-      el('stopVideo').disabled=true;
+      el('startVideo').textContent='Video kaydet';
+      el('startVideo').classList.remove('danger');
+      el('startVideo').classList.add('accent');
+      el('switchCamera').disabled=false;
       const type=recorder.mimeType || mimeType || 'video/mp4';
       const blob=new Blob(videoChunks,{type});
       videoChunks=[];
@@ -399,8 +406,11 @@
     };
     recorder.start(1000);
     recordStartedAt=Date.now();
-    el('startVideo').disabled=true;
-    el('stopVideo').disabled=false;
+    el('startVideo').disabled=false;
+    el('startVideo').textContent='Kaydı bitir';
+    el('startVideo').classList.remove('accent');
+    el('startVideo').classList.add('danger');
+    el('switchCamera').disabled=true;
     el('recordingTimer').hidden=false;
     recordTimer=setInterval(()=>{
       const seconds=Math.floor((Date.now()-recordStartedAt)/1000);
@@ -415,7 +425,7 @@
   }
 
   async function switchCamera(){
-    if(!cameraReady) return;
+    if(!cameraReady || (recorder && recorder.state!=='inactive')) return;
     facingMode=facingMode==='environment'?'user':'environment';
     const old=stream;
     try{
@@ -488,7 +498,6 @@
   el('startCamera').addEventListener('click',startCamera);
   el('takePhoto').addEventListener('click',takePhoto);
   el('startVideo').addEventListener('click',startVideo);
-  el('stopVideo').addEventListener('click',stopVideo);
   el('switchCamera').addEventListener('click',switchCamera);
   el('sendEvidence').addEventListener('click',sendEvidence);
   el('closePage').addEventListener('click',()=>window.close());
