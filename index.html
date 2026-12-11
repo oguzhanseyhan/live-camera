@@ -204,6 +204,7 @@
       let automaticStop = null;
       let recordingStartedAt = 0;
       let sent = false;
+      let silentVideoFallback = false;
 
       function isValidParent() {
         let parentUrl;
@@ -320,40 +321,63 @@
 
         setStatus('Kamera açılıyor. İzin sorusunu onayla.');
 
+        const videoConstraints = {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          frameRate: { ideal: 30, max: 30 }
+        };
+
         try {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-              frameRate: { ideal: 30, max: 30 }
-            },
-            audio: isPhoto
-              ? false
-              : {
-                echoCancellation: true,
-                noiseSuppression: true
-              }
-          });
+          silentVideoFallback = false;
+
+          if (isPhoto) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: videoConstraints,
+              audio: false
+            });
+          } else {
+            // Önce sesli kayıt dene. Mikrofon izni reddedilirse kamera kullanımını
+            // tamamen durdurma; sessiz video ile güvenli biçimde devam et.
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: videoConstraints,
+                audio: {
+                  echoCancellation: true,
+                  noiseSuppression: true
+                }
+              });
+            } catch (audioError) {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: videoConstraints,
+                audio: false
+              });
+              silentVideoFallback = true;
+            }
+          }
 
           camera.srcObject = stream;
           await camera.play();
 
           captureButton.disabled = false;
+          stopButton.disabled = false;
 
-          setStatus(
-            isPhoto
-              ? 'Kamera hazır. Ekipmanın tamamını ve bağlantıları kadraja al.'
-              : 'Kamera hazır. Kayıt en fazla 30 saniyedir.'
-          );
+          if (isPhoto) {
+            setStatus('Kamera hazır. Ekipmanın tamamını ve bağlantıları kadraja al.');
+          } else if (silentVideoFallback) {
+            setStatus('Kamera hazır. Mikrofon izni alınamadı; video sessiz kaydedilecek. En fazla 30 saniye.');
+          } else {
+            setStatus('Kamera ve mikrofon hazır. Kayıt en fazla 30 saniyedir.');
+          }
         } catch (error) {
           captureButton.disabled = true;
+          stopButton.disabled = false;
 
-          setStatus(
-            'Kamera açılamadı: ' +
-            (error.message || error) +
-            '\nTarayıcının kamera iznini kontrol et.'
-          );
+          let reason = error && error.name ? error.name + ': ' : '';
+          let help = 'iPhone’da Safari > Ayarlar > Kamera iznini kontrol et. Kamera erişimini reddettiysen site izinlerini yeniden aç.';
+          if (error && error.name === 'NotFoundError') help = 'Cihazda kullanılabilir kamera bulunamadı.';
+          if (error && error.name === 'NotReadableError') help = 'Kamera başka bir uygulama tarafından kullanılıyor olabilir. Diğer kamera kullanan uygulamaları kapat.';
+          setStatus('Kamera açılamadı: ' + reason + (error.message || error) + '\\n' + help);
         }
       }
 
@@ -502,23 +526,31 @@
 
         recorder.onerror = function(event) {
           clearTimers();
+          stopTracks();
+          captureButton.hidden = false;
+          captureButton.disabled = false;
+          stopButton.hidden = true;
+          stopButton.disabled = false;
+          timer.style.display = 'none';
           setStatus(
             'Video kaydı sırasında hata oluştu: ' +
             (
               event.error && event.error.message
                 ? event.error.message
                 : 'Bilinmeyen hata'
-            )
+            ) +
+            '\\nTekrar çekmeden önce kamera bağlantısı yenilendi.'
           );
         };
 
         recorder.onstop = function() {
           clearTimers();
 
-          const actualType =
+          const actualType = String(
             recorder.mimeType ||
-            mimeType.split(';')[0] ||
-            'video/mp4';
+            mimeType ||
+            'video/mp4'
+          ).toLowerCase().split(';')[0].trim();
 
           const blob = new Blob(chunks, {
             type: actualType
@@ -560,8 +592,10 @@
         };
 
         try {
+          stopButton.disabled = false;
           recorder.start(250);
         } catch (error) {
+          stopButton.disabled = false;
           setStatus('Kayıt başlatılamadı: ' + error.message);
           return;
         }
