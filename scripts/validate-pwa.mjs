@@ -1,5 +1,6 @@
 import { readFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { Script } from 'node:vm';
 
 const ROOT = process.cwd();
 const DEPLOYMENT_URL = new URL('https://oguzhanseyhan.github.io/live-camera/mobile/');
@@ -20,6 +21,26 @@ async function exists(relativePath) {
   } catch {
     return false;
   }
+}
+
+function checkJavaScript(file, source) {
+  try {
+    new Script(source, { filename: file });
+  } catch (error) {
+    fail('JavaScript syntax error in ' + file + ': ' + error.message);
+  }
+}
+
+function checkInlineScripts(file, html) {
+  const blocks = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script\\s*>/gi)];
+  if (!blocks.length) {
+    fail('No inline JavaScript block found in ' + file + '.');
+    return;
+  }
+  blocks.forEach((match, index) => {
+    if (/\\bsrc\\s*=/.test(match[0].slice(0, match[0].indexOf('>') + 1))) return;
+    checkJavaScript(file + ' inline script ' + (index + 1), match[1]);
+  });
 }
 
 const manifestText = await read('mobile/manifest.webmanifest');
@@ -86,6 +107,10 @@ if (!worker.includes("request.mode === 'navigate'")) {
   fail('Service worker navigation fallback is missing.');
 }
 
+checkJavaScript('mobile/sw.js', worker);
+checkInlineScripts('mobile/index.html', html);
+checkInlineScripts('index.html', rootCamera);
+
 // Catch accidental commits of common credentials and real Apps Script deployment URLs.
 // The user-entered /exec address is deliberately not hardcoded into the public launcher.
 const publicSources = [
@@ -98,7 +123,7 @@ const secretPatterns = [
   ['GitHub token', /(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})/],
   ['OpenAI-style API key', /sk-[A-Za-z0-9]{30,}/],
   ['Private key block', /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
-  ['Hard-coded Apps Script deployment URL', /https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{25,}\/exec/]
+  ['Hard-coded Apps Script deployment URL', /https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[A-Za-z0-9_-]{25,}\\/exec/]
 ];
 
 for (const [file, content] of publicSources) {
@@ -115,5 +140,5 @@ console.log('PWA validation passed.');
 console.log('Deployment base: ' + DEPLOYMENT_URL.href);
 console.log('Resolved scope: ' + resolvedScope.href);
 console.log('Resolved start URL: ' + resolvedStart.href);
-console.log('Service worker uses the registration scope and same-origin cache boundary.');
+console.log('Service worker and inline JavaScript syntax are valid.');
 console.log('Public source scan found no common credential/deployment URL patterns.');
