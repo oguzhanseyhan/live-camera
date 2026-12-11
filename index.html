@@ -165,9 +165,12 @@
   <script>
     (function() {
       const parameters = new URLSearchParams(window.location.search);
-      const mode = parameters.get('mode') === 'video'
+      const requestedMode = parameters.get('mode') || '';
+      const mode = requestedMode === 'video'
         ? 'video'
-        : 'photo';
+        : requestedMode === 'photo'
+          ? 'photo'
+          : '';
 
       const token = parameters.get('token') || '';
       const parentOrigin = parameters.get('parentOrigin') || '';
@@ -201,6 +204,30 @@
       let automaticStop = null;
       let recordingStartedAt = 0;
       let sent = false;
+
+      function isValidParent() {
+        let parentUrl;
+        try {
+          parentUrl = new URL(parentOrigin);
+        } catch (error) {
+          return false;
+        }
+
+        const host = parentUrl.hostname.toLowerCase();
+        const allowedGoogleParent =
+          parentUrl.protocol === 'https:' &&
+          (
+            host === 'script.google.com' ||
+            host === 'script.googleusercontent.com' ||
+            host.endsWith('.googleusercontent.com')
+          );
+
+        return (
+          allowedGoogleParent &&
+          /^[a-f0-9]{48}$/i.test(token) &&
+          Boolean(window.opener)
+        );
+      }
 
       function setStatus(text) {
         statusBox.textContent = text;
@@ -576,7 +603,7 @@
       function sendToForm() {
         if (!capturedBlob || sent) return;
 
-        if (!window.opener || !parentOrigin || !token) {
+        if (!isValidParent()) {
           setStatus(
             'Ana test formu bağlantısı bulunamadı. Formu kapatmadan kamerayı yeniden aç.'
           );
@@ -609,9 +636,7 @@
 
       function cancelCapture() {
         if (
-          window.opener &&
-          parentOrigin &&
-          token &&
+          isValidParent() &&
           !sent
         ) {
           window.opener.postMessage({
@@ -649,6 +674,24 @@
         clearTimers();
         stopTracks();
       });
+
+      if (
+        !['photo', 'video'].includes(mode) ||
+        !isValidParent()
+      ) {
+        title.textContent = 'Kamera bağlantısı eksik';
+        intro.textContent =
+          'Bu ekran yalnızca YEO taşeron test formundan başlatılabilir.';
+        guidance.textContent =
+          'Test formuna dön ve Fotoğraf çek veya Video çek düğmesini kullan.';
+        captureButton.hidden = true;
+        stopButton.hidden = true;
+        useButton.hidden = true;
+        retakeButton.hidden = true;
+        captureButton.disabled = true;
+        setStatus('Geçersiz veya güvenilmeyen kamera bağlantısı. Kanıt aktarımı engellendi.');
+        return;
+      }
 
       if (
         !navigator.mediaDevices ||
