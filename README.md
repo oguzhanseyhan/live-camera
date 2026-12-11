@@ -1,25 +1,37 @@
 # YEO Canlı Saha Kanıtı
 
-Bu depo, YEO taşeron test formundan açılması planlanan canlı kamera arayüzünü barındırır.
+Bu depo iki statik web arayüzü içerir:
+
+- `index.html`: YEO taşeron formunun açtığı canlı kamera kanıt ekranı.
+- `mobile/`: Taşeron formu ve Merkez mühendis paneli için kurulabilir PWA giriş ekranı.
+
+## Kamera modülünün çalışma şekli
+
+Kamera ekranı tek başına test kaydı oluşturmaz ve Google Drive'a doğrudan dosya yüklemez. Mevcut YEO taşeron formundan fotoğraf/video çekimi için açılır; yeni çekilen medya, kaynak origin ve tek kullanımlık oturum token'ı kontrol edilen `postMessage` protokolüyle açan forma aktarılır. Test kaydının oluşturulması ve medyanın saklanması mevcut Apps Script uygulamasının sorumluluğundadır.
+
+Kamera sayfası doğrudan açıldığında veya güvenilir form bağlantısı bulunmadığında medya aktarımını reddeder. Galeri veya Dosyalar'dan seçim arayüzü bulunmaz; yalnızca o kamera oturumunda çekilen yeni medya aktarılır.
+
+## Kamera arayüzündeki dosya sınırları
+
+- Fotoğraf için en fazla 5 MB.
+- Video için en fazla 30 saniye ve 15 MB.
+- Tarayıcı desteğine göre MP4 veya WebM video kaydı.
+- Video kaydında mikrofon izni alınamazsa sessiz video ile devam etme seçeneği.
+- Kamera arayüzü her açılışta tek bir fotoğraf veya video kanıtı üretir. Birden fazla kanıtın yönetimi taşeron formundaki akışa aittir.
+
+Bu sınırlar kamera arayüzü kaynak kodundaki istemci kontrolleridir; sunucu tarafında ayrıca dosya türü, boyutu, kullanıcı oturumu ve test ilişkisi doğrulanmalıdır.
 
 ## Güvenlik ve gizlilik
 
-- Bu GitHub deposu **public** olduğu için içindeki HTML/JavaScript kaynak kodu herkes tarafından görülebilir.
-- Depoya test fotoğrafı, video, kişisel veri, Google Drive bağlantısı veya erişim anahtarı yüklenmemelidir.
-- Kamera sayfasının kaynak kodunun açık olması, çekilen fotoğraf ve videoların açık olduğu anlamına gelmez.
-- Fotoğraf/video dosyaları bu depoya kaydedilmez. Tasarlanan akışta medya, ana taşeron formuna `postMessage` ile aktarılır; ana formun Apps Script tarafında güvenli şekilde Drive'a kaydetmesi gerekir.
-- **Önemli:** Bu sürüm tek başına üretime hazır değildir. Apps Script tarafında `CAMERA_READY`, `GPS_RESULT`, `MEDIA_FILE`, `MEDIA_TRANSFER_COMPLETE` mesajlarını doğrulayan, dosyaları özel Drive klasörüne kaydeden ve `MEDIA_ACK` / `FINALIZE_ACK` yanıtlarını veren entegrasyon tamamlanmadan gerçek saha verisiyle kullanılmamalıdır.
-- Gerçek kullanımdan önce sunucu tarafında test kimliği, tek kullanımlık token, kaynak origin, dosya boyutu/türü, kullanıcı yetkisi ve tekrar gönderim kontrolleri yapılmalıdır. Token tek başına kimlik doğrulama yerine geçmez.
+- Bu depo **public** olduğu için içindeki HTML/JavaScript kaynak kodu herkes tarafından görülebilir.
+- Depoya test fotoğrafı, video, kişisel veri, Google Drive bağlantısı, Apps Script dağıtım kimliği veya erişim anahtarı yüklenmemelidir.
+- Kamera kaynak kodunun açık olması, çekilen saha medyasının herkese açık olduğu anlamına gelmez.
+- Gerçek medya, bu deponun GitHub Pages alanına kaydedilmez. Medyanın güvenliği, açan YEO formunun sunucu tarafındaki doğrulama ve Drive paylaşım ayarlarına bağlıdır.
+- Token tek başına kimlik doğrulama yerine geçmez. Sunucu, doğrulanmış kullanıcı oturumu, test ilişkisi, dosya türü/boyutu ve yinelenen gönderim kontrollerini uygulamalıdır.
+- Bu depo Google Apps Script kaynak kodunu, canlı test kayıtlarını veya Drive dosyalarını içermez.
 
-## İçerik
+## Dağıtım
 
-- `index.html`: Kamera/mikrofon izniyle yeni fotoğraf ve video kaydı alan arayüz.
-- `.github/workflows/pages.yml`: GitHub Pages dağıtım iş akışı.
+`.github/workflows/pages.yml` GitHub Pages dağıtımını yürütür. PWA doğrulama betiği, manifest kapsamını GitHub Pages proje yolu altında kontrol eder ve dağıtımdan önce statik yapılandırma hatalarını yakalar.
 
-## Sınırlar
-
-- En fazla 10 medya öğesi.
-- Video başına en fazla 90 saniye ve 50 MB.
-- En az bir fotoğraf ve bir video gerekir.
-- Galeri/dosya seçimi arayüzü bulunmaz.
-- Tarayıcı ve cihaz desteği değişebilir; özellikle iOS Safari üzerinde gerçek cihaz testi gerekir.
+Gerçek cihaz kamera izinleri, özellikle iOS Safari davranışı, kamera ve mikrofon erişimi için ayrı saha testi gerektirir.
