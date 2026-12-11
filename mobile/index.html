@@ -10,31 +10,62 @@ main{width:min(100%,560px);margin:0 auto}.brand{display:flex;align-items:center;
 h1{font-size:26px;line-height:1.15;margin:0 0 8px}.intro{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 22px}
 .choice{display:flex;gap:14px;align-items:center;width:100%;padding:19px;margin:12px 0;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,var(--surface),#0d2233);color:var(--text);text-align:left;text-decoration:none;box-shadow:0 12px 28px #0002;transition:transform .15s}.choice:active{transform:scale(.985)}.choice[aria-disabled="true"]{opacity:.45;pointer-events:none}.choice .icon{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:16px;background:#163e53;color:var(--green)}.choice.center .icon{background:#1b395a;color:#86bdff}.choice strong{display:block;font-size:17px;margin-bottom:4px}.choice small{display:block;color:var(--muted);font-size:12px;line-height:1.4}.arrow{margin-left:auto;font-size:25px;color:#8caebf}
 .config{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:#0e2638;overflow:hidden}.config summary{cursor:pointer;list-style:none;padding:15px 17px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px}.config summary::-webkit-details-marker{display:none}.config summary:after{content:'＋';margin-left:auto;color:var(--muted);font-size:18px}.config[open] summary:after{content:'−'}.config-body{padding:0 17px 17px}
-label{display:block;font-size:12px;color:var(--muted);margin:9px 0 7px}input{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px;background:#071a28;color:var(--text);font:inherit;font-size:14px;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4b9ce522}.btnrow{display:flex;gap:9px;margin-top:12px}button{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:#05261c;font-weight:800;font-size:13px;cursor:pointer}button.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line)}.message{min-height:18px;color:#a7e9d3;font-size:12px;margin-top:9px;line-height:1.45}.tip{margin-top:16px;padding:13px 15px;border-radius:12px;background:#152d3d;color:var(--muted);font-size:12px;line-height:1.5}.tip strong{color:var(--text)}footer{margin-top:25px;text-align:center;color:#7896a8;font-size:11px}.install{display:none;width:100%;margin-top:12px;background:#d7f6eb;color:#073829}.install.visible{display:block}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 7px}input{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px;background:#071a28;color:var(--text);font:inherit;font-size:14px;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4b9ce522}.btnrow{display:flex;gap:9px;margin-top:12px}button{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:#05261c;font-weight:800;font-size:13px;cursor:pointer}button.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line)}.message{min-height:18px;color:#a7e9d3;font-size:12px;margin-top:9px;line-height:1.45}.tip{margin-top:16px;padding:13px 15px;border-radius:12px;background:#152d3d;color:var(--muted);font-size:12px;line-height:1.5}.tip strong{color:var(--text)}footer{margin-top:25px;text-align:center;color:#7896a8;font-size:11px}.install{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:#d7f6eb;color:#073829;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 8px 20px #0002}.install:disabled{opacity:.65;cursor:default}.install-help{display:none;margin-top:10px;padding:14px 15px;border:1px solid #41637a;border-radius:13px;background:#112d40;color:var(--text);font-size:13px;line-height:1.55}.install-help.visible{display:block}.install-help p{margin:7px 0 0;color:var(--muted)}.install-help .close-help{margin-top:11px;padding:9px 12px;background:var(--surface2);color:var(--text);border:1px solid var(--line)}
 @media(min-width:520px){body{padding-top:34px}.brand{margin-bottom:35px}}
 </style></head><body><main>
 <div class="brand"><img src="./icons/yeo-app.svg" alt="YEO"><div><strong>YEO SAHA</strong><span>TEST · KALİTE · DOĞRULAMA</span></div></div>
 <h1>YEO'ya hoş geldin</h1><p class="intro">Kullanacağın bölümü seç. Taşeron test formu ve merkez mühendis paneli mevcut güvenli YEO sunucusunda açılır.</p>
 <a class="choice" id="contractorLink" href="#" target="_blank" rel="noopener"><span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H18M8 7h6M8 10h6"/></svg></span><span><strong>Taşeron Test Formu</strong><small>Test seç, kamera ile fotoğraf/video çek ve kanıtları merkeze gönder.</small></span><span class="arrow">›</span></a>
 <a class="choice center" id="centerLink" href="#" target="_blank" rel="noopener"><span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 21h8M12 19v2M7 9h10M7 13h4M15 13h2"/></svg></span><span><strong>Merkez Mühendis Paneli</strong><small>Bekleyen testleri incele, fotoğraf/video kanıtlarını görüntüle ve karar ver.</small></span><span class="arrow">›</span></a>
-<button id="installButton" class="install" type="button">YEO'yu telefona yükle</button>
+<button id="installButton" class="install" type="button">YEO'yu bu cihaza yükle</button>
+<div id="installHelp" class="install-help" role="status" aria-live="polite">
+  <strong id="installHelpTitle">YEO uygulamasını yükleme</strong>
+  <p id="installHelpText">Bu cihaz için kurulum yönergesi hazırlanıyor.</p>
+  <button id="closeInstallHelp" class="close-help" type="button">Kapat</button>
+</div>
 <details class="config" id="configPanel"><summary>YEO bağlantı ayarları</summary><div class="config-body"><label for="baseUrl">Mevcut Apps Script Web Uygulaması adresi (/exec ile biten bağlantı)</label><input id="baseUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url"><div class="btnrow"><button id="saveConfig" type="button">Bağlantıyı kaydet</button><button id="clearConfig" class="secondary" type="button">Varsayılanı kullan</button></div><div id="configMessage" class="message" role="status"></div></div></details>
 <div class="tip"><strong>Not:</strong> Bu mobil uygulama mevcut YEO sistemine güvenli bir giriş kapısıdır. Test gönderimi, onay, fotoğraf/video ve Google E-Tablolar işlemleri internet bağlantısıyla mevcut Apps Script sisteminde sürer. Kamera ekranı taşeron formundan açılır; doğrudan bu uygulama içinden galeri seçimi yapılmaz.</div>
-<div class="tip" id="iosTip" hidden><strong>iPhone / iPad kurulumu:</strong> Safari'de bu sayfayı aç → Paylaş → Ana Ekrana Ekle → Ekle.</div><footer>YEO · Saha Test ve Kalite Doğrulama · PWA başlangıç sürümü</footer>
+<footer>YEO · Saha Test ve Kalite Doğrulama · PWA başlangıç sürümü</footer>
 </main>
 <script>
 (function(){'use strict';
 const DEFAULT_APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzrNaVzfWXXkuszANkS-mJ2AAWWdxoEfq1LGlr_5EormusCmA04Kq02kE30jTMbD6wU/exec';
-const KEY='YEO_PWA_APPS_SCRIPT_URL_V1',contractor=document.getElementById('contractorLink'),center=document.getElementById('centerLink'),input=document.getElementById('baseUrl'),msg=document.getElementById('configMessage'),panel=document.getElementById('configPanel'),iosTip=document.getElementById('iosTip');let installPrompt=null;
+const KEY='YEO_PWA_APPS_SCRIPT_URL_V1',contractor=document.getElementById('contractorLink'),center=document.getElementById('centerLink'),input=document.getElementById('baseUrl'),msg=document.getElementById('configMessage'),panel=document.getElementById('configPanel'),installButton=document.getElementById('installButton'),installHelp=document.getElementById('installHelp'),installHelpText=document.getElementById('installHelpText');let installPrompt=null;
 function normalize(raw){raw=String(raw||'').trim();if(!raw)throw new Error('Apps Script /exec bağlantısını gir.');const u=new URL(raw);if(u.protocol!=='https:'||u.hostname!=='script.google.com'||!/^\/macros\/s\/[^/]+\/exec$/.test(u.pathname))throw new Error('Google Apps Script web uygulamasının HTTPS /exec bağlantısını gir.');u.hash='';u.search='';return u.href;}
 function getConfiguredBase(){try{return normalize(localStorage.getItem(KEY)||DEFAULT_APPS_SCRIPT_URL);}catch(e){return DEFAULT_APPS_SCRIPT_URL;}}
 function refresh(){const base=getConfiguredBase();const u=new URL(base);contractor.href=u.href;u.searchParams.set('page','center');center.href=u.href;contractor.removeAttribute('aria-disabled');center.removeAttribute('aria-disabled');}
 document.getElementById('saveConfig').addEventListener('click',function(){try{const url=normalize(input.value);if(url===DEFAULT_APPS_SCRIPT_URL){try{localStorage.removeItem(KEY);}catch(e){}}else{localStorage.setItem(KEY,url);}msg.textContent='YEO bağlantısı bu cihaz için kaydedildi.';refresh();panel.open=false;}catch(e){msg.textContent=e.message||String(e);}});
 document.getElementById('clearConfig').addEventListener('click',function(){try{localStorage.removeItem(KEY);}catch(e){}input.value=DEFAULT_APPS_SCRIPT_URL;msg.textContent='Sistemin kayıtlı varsayılan YEO bağlantısı kullanılacak.';refresh();panel.open=false;});
 try{input.value=getConfiguredBase();}catch(e){input.value=DEFAULT_APPS_SCRIPT_URL;}refresh();
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;document.getElementById('installButton').classList.add('visible');});
-document.getElementById('installButton').addEventListener('click',async function(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installButton').classList.remove('visible');});
-const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(ios&&!standalone)iosTip.hidden=false;
+function showInstallHelp(){
+  const ua=navigator.userAgent||'';
+  const isIOS=/iphone|ipad|ipod/i.test(ua);
+  const isAndroid=/android/i.test(ua);
+  const isChrome=/chrome|crios/i.test(ua)&&!/edg|opr|samsungbrowser/i.test(ua);
+  if(isIOS){
+    installHelpText.textContent='iPhone / iPad: Bu adresi Safari ile aç. Alt menüdeki Paylaş simgesine dokun, “Ana Ekrana Ekle” seçeneğini seç ve “Ekle”ye dokun.';
+  }else if(isAndroid&&isChrome){
+    installHelpText.textContent='Android / Chrome: Sağ üstteki üç nokta menüsüne (⋮) dokun. “Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğini seç ve kurulumu onayla.';
+  }else if(isChrome){
+    installHelpText.textContent='Bilgisayar / Chrome: Adres çubuğunun sağındaki yükleme simgesine tıkla. Simge görünmüyorsa Chrome menüsünü (⋮) aç ve “Yayınla, kaydet ve paylaş” bölümündeki “Sayfayı uygulama olarak yükle” seçeneğini kullan.';
+  }else{
+    installHelpText.textContent='Kurulum için bu adresi Google Chrome’da aç. Android’de Chrome menüsü > “Uygulamayı yükle / Ana ekrana ekle”; bilgisayarda adres çubuğundaki yükleme simgesi veya Chrome menüsündeki uygulama yükleme seçeneği kullanılır.';
+  }
+  installHelp.classList.add('visible');
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;installButton.textContent='YEO uygulamasını yükle';});
+installButton.addEventListener('click',async function(){
+  if(installPrompt){
+    installPrompt.prompt();
+    try{await installPrompt.userChoice;}catch(error){}
+    installPrompt=null;
+    return;
+  }
+  showInstallHelp();
+});
+document.getElementById('closeInstallHelp').addEventListener('click',function(){installHelp.classList.remove('visible');});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone){installButton.textContent='YEO cihazına kurulmuş';installButton.disabled=true;}
 if('serviceWorker'in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('PWA worker:',e));});
 })();
 </script></body></html>
