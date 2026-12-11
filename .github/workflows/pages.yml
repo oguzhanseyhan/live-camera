@@ -7,13 +7,12 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+# The validation job needs read access only. Deployment permissions are scoped below.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,12 +25,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate PWA manifest, scope, assets, and public source
+      - name: Validate PWA manifest, scope, JavaScript, assets, and public source
         run: node scripts/validate-pwa.mjs
 
   deploy:
     if: github.event_name != 'pull_request'
     needs: validate
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
