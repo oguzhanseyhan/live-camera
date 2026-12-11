@@ -36,9 +36,27 @@ for (let index = 0; index < inlineScripts.length; index += 1) {
 new vm.Script(worker, { filename: "mobile/sw.js" });
 
 assert.equal(manifest.lang, "tr-TR", "Manifest language must remain Turkish.");
-assert.equal(manifest.start_url, "/mobile/", "Unexpected PWA start URL.");
-assert.equal(manifest.scope, "/mobile/", "Unexpected PWA scope.");
+assert.equal(manifest.start_url, "./", "PWA start URL must be relative to the project Pages directory.");
+assert.equal(manifest.scope, "./", "PWA scope must be relative to the project Pages directory.");
 assert.equal(manifest.display, "standalone", "PWA must remain installable in standalone mode.");
+
+// Validate the relative manifest URLs against the actual GitHub project-site layout.
+// Absolute /mobile/ URLs incorrectly escape /live-camera/ and open a 404 page.
+const projectManifestUrl = new URL("https://example.github.io/live-camera/mobile/manifest.webmanifest");
+const expectedProjectPath = "/live-camera/mobile/";
+assert.equal(
+  new URL(manifest.start_url, projectManifestUrl).pathname,
+  expectedProjectPath,
+  "PWA start URL escapes the GitHub project Pages path."
+);
+assert.equal(
+  new URL(manifest.scope, projectManifestUrl).pathname,
+  expectedProjectPath,
+  "PWA scope escapes the GitHub project Pages path."
+);
+
+assert.match(worker, /self\.registration\.scope/, "Service worker must use its registered scope.");
+assert.match(worker, /requestUrl\.pathname\.startsWith\(APP_BASE_PATH\)/, "Service worker must respect the project Pages path.");
 
 const expectedIcons = [
   ["./icons/yeo-app-192.png", "192x192", "image/png"],
@@ -68,4 +86,4 @@ for (const icon of [
   assert.ok(worker.includes(icon.split("/").pop()), `Service worker does not cache ${icon}.`);
 }
 
-console.log("YEO PWA validation passed: HTML, inline JavaScript, service worker, manifest and PNG icon dimensions are valid.");
+console.log("YEO PWA validation passed: project-relative start/scope, HTML, JavaScript, service worker and icon assets are valid.");
