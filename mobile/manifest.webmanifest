@@ -1,11 +1,11 @@
 {
-  "id": "/mobile/",
+  "id": "./",
   "name": "YEO Saha Test ve Merkez",
   "short_name": "YEO Saha",
   "description": "YEO taşeron saha testleri ve merkez mühendis onay paneli.",
   "lang": "tr-TR",
-  "start_url": "/mobile/",
-  "scope": "/mobile/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "standalone",
