@@ -40,6 +40,7 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 <span class="icon" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 21h8M12 19v2M7 9h10M7 13h4M15 13h2"/></svg></span>
 <span><strong>Merkez Mühendis Paneli</strong><small>Bekleyen testleri incele, fotoğraf/video kanıtlarını görüntüle ve karar ver.</small></span><span class="arrow" aria-hidden="true">›</span></a>
 </nav>
+<div id="navigationStatus" class="install-status" role="status" aria-live="polite"></div>
 <section class="install-card" aria-labelledby="installTitle">
 <button id="installButton" class="install-button" type="button">YEO'yu bu cihaza yükle</button>
 <div id="installStatus" class="install-status" role="status" aria-live="polite">Telefon ve bilgisayarda uygulama olarak kullanmak için yükleme seçeneğini aç.</div>
@@ -104,6 +105,41 @@ installButton.addEventListener('click',async function(){
  }
  showManualInstallHelp();
 });
+// Tek dokunuşta tek navigasyon başlat; yavaş bağlantıda art arda basılarak yinelenen istek oluşmasın.
+let yeoNavigationStarted = false;
+const yeoRouteLinks = Array.from(document.querySelectorAll('.choice'));
+const yeoNavigationStatus = document.getElementById('navigationStatus');
+yeoRouteLinks.forEach(function(link) {
+ link.addEventListener('click', function(event) {
+  if (yeoNavigationStarted) {
+   event.preventDefault();
+   return;
+  }
+  yeoNavigationStarted = true;
+  link.setAttribute('aria-busy', 'true');
+  link.classList.add('is-opening');
+  const heading = link.querySelector('strong');
+  if (heading) heading.textContent = heading.textContent + ' · Açılıyor';
+  if (yeoNavigationStatus) yeoNavigationStatus.textContent = 'YEO sayfası açılıyor…';
+  yeoRouteLinks.forEach(function(other) {
+   if (other !== link) other.style.opacity = '0.45';
+  });
+ }, { passive: false });
+});
+window.addEventListener('pageshow', function() {
+ yeoNavigationStarted = false;
+ yeoRouteLinks.forEach(function(link) {
+  link.removeAttribute('aria-busy');
+  link.classList.remove('is-opening');
+  link.style.opacity = '';
+  const heading = link.querySelector('strong');
+  if (heading && heading.textContent.endsWith(' · Açılıyor')) {
+   heading.textContent = heading.textContent.slice(0, -' · Açılıyor'.length);
+  }
+ });
+ if (yeoNavigationStatus) yeoNavigationStatus.textContent = '';
+});
+
 document.getElementById('copyLinkButton').addEventListener('click',async function(){
  const copyStatus=document.getElementById('copyStatus');
  const appUrl=new URL('/live-camera/mobile/',window.location.origin).href;

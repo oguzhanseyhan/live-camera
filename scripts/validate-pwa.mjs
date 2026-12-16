@@ -30,6 +30,9 @@ for (const part of [
   'Kısayol oluştur',
   'Pencere olarak aç',
   'YEO bağlantısını kopyala',
+  'navigationStatus',
+  'yeoNavigationStarted',
+  'YEO sayfası açılıyor',
   'href="https://script.google.com"',
   'href="https://script.googleusercontent.com"',
   'href="https://docs.google.com"',
@@ -58,7 +61,7 @@ assert.equal(manifest.scope, '/live-camera/mobile/');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '192x192' && icon.type === 'image/png'));
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '512x512' && icon.type === 'image/png'));
-assert.ok(worker.includes('yeo-pwa-shell-v8'), 'Service worker cache version is incorrect.');
+assert.ok(worker.includes('yeo-pwa-shell-v9'), 'Service worker cache version is incorrect.');
 assert.ok(worker.includes('self.registration.scope'));
 assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'));
 assert.ok(!worker.includes('yeo-energy-background.svg'), 'Old SVG background should no longer be cached.');
