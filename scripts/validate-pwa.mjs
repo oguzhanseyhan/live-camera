@@ -26,7 +26,6 @@ for (const part of [
   'id="centerLink"',
   'id="installButton"',
   'beforeinstallprompt',
-  'navigator.install',
   'Kısayol oluştur',
   'Pencere olarak aç',
   'YEO bağlantısını kopyala',
@@ -37,12 +36,17 @@ for (const part of [
   'href="https://script.googleusercontent.com"',
   'href="https://docs.google.com"',
   backgroundUrl,
-  'installCard.hidden=true'
+  'installCard.hidden=true',
+  'Safari seni başka bir sayfaya yönlendirmeyecek',
+  'Web Uygulaması Olarak Aç'
 ]) {
   assert.ok(html.includes(part), 'HTML missing: ' + part);
 }
 
 assert.ok(!html.includes('target="_blank"'), 'Main app links must not open a new browser tab.');
+assert.ok(!html.includes('navigator.install'), 'Do not use the unsupported Navigator.install API in the app install button.');
+assert.ok(html.includes('beforeinstallprompt'), 'Android Chrome install event is missing.');
+assert.ok(html.includes('Safari seni başka bir sayfaya yönlendirmeyecek'), 'iOS install help must stay in the current page.');
 assert.ok(html.includes('<img src="' + logoUrl + '" alt="YEO Teknoloji" decoding="async">'), 'Official YEO logo is missing.');
 assert.ok(html.includes('<link rel="icon" type="image/png" href="' + logoUrl + '">'), 'Favicon does not use the official logo.');
 assert.ok(!html.includes('YEO bu cihaza kuruldu'), 'Installed message must remain hidden.');
@@ -61,7 +65,7 @@ assert.equal(manifest.scope, '/live-camera/mobile/');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '192x192' && icon.type === 'image/png'));
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '512x512' && icon.type === 'image/png'));
-assert.ok(worker.includes('yeo-pwa-shell-v9'), 'Service worker cache version is incorrect.');
+assert.ok(worker.includes('yeo-pwa-shell-v10'), 'Service worker cache version is incorrect.');
 assert.ok(worker.includes('self.registration.scope'));
 assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'));
 assert.ok(!worker.includes('yeo-energy-background.svg'), 'Old SVG background should no longer be cached.');
