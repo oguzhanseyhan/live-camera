@@ -535,33 +535,22 @@
         }
 
         const mimeType = selectVideoMimeType();
-
-        if (!mimeType) {
-          setStatus('Desteklenen MP4/WebM kayıt biçimi bulunamadı.');
-          return;
-        }
-
         chunks = [];
 
+        // Prefer a browser-confirmed MIME type. If none is reported, try the browser default.
         const options = {
-          mimeType: mimeType,
           videoBitsPerSecond: 800000,
           audioBitsPerSecond: 48000
         };
+        if (mimeType) options.mimeType = mimeType;
 
         try {
           recorder = new MediaRecorder(stream, options);
         } catch (error) {
           try {
-            recorder = new MediaRecorder(stream, {
-              mimeType: mimeType,
-              videoBitsPerSecond: 800000
-            });
+            recorder = new MediaRecorder(stream);
           } catch (secondError) {
-            setStatus(
-              'Video kaydedici başlatılamadı: ' +
-              secondError.message
-            );
+            setStatus('Video kaydedici başlatılamadı: ' + (secondError.message || secondError));
             return;
           }
         }
@@ -594,9 +583,11 @@
         recorder.onstop = function() {
           clearTimers();
 
+          const chunkType = chunks.find(function(chunk) { return chunk && chunk.type; });
           const actualType = String(
             recorder.mimeType ||
             mimeType ||
+            (chunkType && chunkType.type) ||
             'video/mp4'
           ).toLowerCase().split(';')[0].trim();
 
@@ -737,11 +728,9 @@
       }
 
       captureButton.addEventListener('click', function() {
-        // getUserMedia is requested only after a real user tap.
+        // Camera permission is requested from this explicit top-level user tap.
         if (!stream) {
-          captureButton.disabled = false;
-      captureButton.textContent = 'Kamerayı aç';
-      setStatus('Kamerayı aç düğmesine dokun. iPhone’da izin sorulursa “İzin Ver” seç.');
+          startCamera();
           return;
         }
         if (isPhoto) takePhoto();
