@@ -241,6 +241,15 @@
       let sent = false;
       let silentVideoFallback = false;
 
+      function getParentWindow() {
+        if (window.parent && window.parent !== window) return window.parent;
+        return window.opener || null;
+      }
+
+      function isEmbeddedCapture() {
+        return Boolean(window.parent && window.parent !== window);
+      }
+
       function isValidParent() {
         let parentUrl;
         try {
@@ -261,7 +270,7 @@
         return (
           allowedGoogleParent &&
           /^[a-f0-9]{48}$/i.test(token) &&
-          Boolean(window.opener)
+          Boolean(getParentWindow())
         );
       }
 
@@ -685,7 +694,7 @@
         useButton.disabled = true;
         retakeButton.disabled = true;
 
-        window.opener.postMessage({
+        getParentWindow().postMessage({
           protocol: 'YEO_CAMERA_CAPTURE_V1',
           type: 'MEDIA_CAPTURED',
           mode: mode,
@@ -700,9 +709,11 @@
 
         stopTracks();
 
-        setTimeout(function() {
-          window.close();
-        }, 500);
+        if (!isEmbeddedCapture()) {
+          setTimeout(function() {
+            window.close();
+          }, 500);
+        }
       }
 
       function cancelCapture() {
@@ -710,7 +721,7 @@
           isValidParent() &&
           !sent
         ) {
-          window.opener.postMessage({
+          getParentWindow().postMessage({
             protocol: 'YEO_CAMERA_CAPTURE_V1',
             type: 'CAMERA_CANCELLED',
             mode: mode,
@@ -720,7 +731,7 @@
 
         clearTimers();
         stopTracks();
-        window.close();
+        if (!isEmbeddedCapture()) window.close();
       }
 
       captureButton.addEventListener('click', function() {
