@@ -19,7 +19,12 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 .choice .icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:#163e53;color:var(--green)}.choice.center .icon{background:#1b395a;color:#86bdff}.choice strong{display:block;font-size:16px;margin-bottom:4px}.choice small{display:block;color:var(--muted);font-size:12px;line-height:1.45}.arrow{margin-left:auto;font-size:25px;color:#8caebf}
 .install-card{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#0e2638}.install-button{display:block;width:100%;padding:15px 17px;border:0;border-radius:12px;background:#d7f6eb;color:#073829;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 8px 20px #0002}.install-button:hover{background:#c4efdf}.install-button:disabled{opacity:.65;cursor:default}
 .install-status{min-height:18px;margin:10px 2px 0;color:#a7e9d3;font-size:12px;line-height:1.5}.install-help{display:none;margin-top:12px;padding:14px;border:1px solid #41637a;border-radius:12px;background:#112d40;color:var(--text);font-size:13px;line-height:1.55}.install-help.visible{display:block}.install-help h2{font-size:14px;margin:0 0 8px}.install-help p{color:var(--muted);margin:7px 0}.install-help ol{padding-left:20px;margin:8px 0 0}.install-help li{padding:3px 0;color:var(--muted)}
-.info{margin-top:16px;padding:14px 15px;border-radius:12px;background:#152d3d;color:var(--muted);font-size:12px;line-height:1.6}.info strong{color:var(--text)}.share-row{display:flex;justify-content:flex-end;margin-top:12px}.share-button{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--surface2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}footer{margin-top:24px;text-align:center;color:#7896a8;font-size:11px}
+.info{margin-top:16px;padding:14px 15px;border-radius:12px;background:#152d3d;color:var(--muted);font-size:12px;line-height:1.6}.info strong{color:var(--text)}
+.info-details summary{cursor:pointer;color:var(--text);font-weight:800;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.info-details summary::-webkit-details-marker{display:none}
+.info-details summary::after{content:'+';font-size:19px;line-height:1;color:#a7bfce}
+.info-details[open] summary::after{content:'−'}
+.info-details p{margin:10px 0 0;color:var(--muted)}.share-row{display:flex;justify-content:flex-end;margin-top:12px}.share-button{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--surface2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}footer{margin-top:24px;text-align:center;color:#7896a8;font-size:11px}
 @media(min-width:600px){body{padding-top:42px}.brand{margin-bottom:38px}.choice{padding:20px}}@media(prefers-reduced-motion:reduce){.choice{transition:none}}
 </style>
 </head>
@@ -44,7 +49,7 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 <div id="androidHelp" hidden><strong>Android / Chrome</strong><ol><li>Chrome'un üç nokta menüsünü aç.</li><li>“Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğine dokun.</li><li>Kurulumu onayla.</li></ol></div>
 <div id="iosHelp" hidden><strong>iPhone / iPad</strong><ol><li>Bu bağlantıyı Safari'de aç.</li><li>Paylaş simgesine dokun.</li><li>“Ana Ekrana Ekle” ve ardından “Ekle” seçeneğini seç.</li></ol></div>
 </div></section>
-<div class="info"><strong>Nasıl çalışır?</strong> Bu uygulama YEO'ya giriş kapısıdır. Test gönderimi, onay/red, fotoğraf-video yüklemesi ve kayıt işlemleri mevcut Google Apps Script, Drive ve E-Tablolar sisteminde sürer. Test gönderme ve onay işlemleri için internet bağlantısı gerekir. Taşeron kamerası mevcut test formunun içinden açılır.</div>
+<details class="info info-details"><summary>Nasıl çalışır?</summary><p>Bu uygulama YEO'ya giriş kapısıdır. Test gönderimi, onay/red, fotoğraf-video yüklemesi ve kayıt işlemleri mevcut Google Apps Script, Drive ve E-Tablolar sisteminde sürer. Test gönderme ve onay işlemleri için internet bağlantısı gerekir. Taşeron kamerası mevcut test formunun içinden açılır.</p></details>
 <div class="share-row"><button id="copyLinkButton" class="share-button" type="button">YEO bağlantısını kopyala</button></div>
 <div id="copyStatus" class="install-status" role="status" aria-live="polite"></div>
 <footer>YEO · Saha Test ve Kalite Doğrulama · Uygulama başlangıç ekranı</footer>
