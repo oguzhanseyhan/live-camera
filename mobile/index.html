@@ -48,7 +48,7 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 <h2 id="installHelpTitle">YEO'yu uygulama olarak kullan</h2><p id="installHelpIntro">Bu tarayıcı şu anda doğrudan kurulum penceresi sunmadı. Aşağıdaki cihazına uygun yöntemi kullan.</p>
 <div id="desktopHelp" hidden><strong>Windows / Chrome</strong><ol><li>Chrome'un sağ üstündeki üç nokta menüsünü aç.</li><li><strong>Yayınla, kaydet ve paylaş → Kısayol oluştur</strong> yolunu seç.</li><li>Açılan pencerede <strong>“Pencere olarak aç”</strong> seçeneği varsa işaretle.</li><li><strong>Oluştur</strong> düğmesine bas. YEO masaüstüne ayrı pencerede açılan bir uygulama kısayolu olarak eklenir.</li></ol><p>Chrome doğrudan “YEO'yu yükle” penceresi sunarsa, gerçek PWA kurulumu için onu tercih et.</p></div>
 <div id="androidHelp" hidden><strong>Android / Chrome</strong><ol><li>Chrome'un üç nokta menüsünü aç.</li><li>“Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğine dokun.</li><li>Kurulumu onayla.</li></ol></div>
-<div id="iosHelp" hidden><strong>iPhone / iPad</strong><ol><li>Bu bağlantıyı Safari'de aç.</li><li>Paylaş simgesine dokun.</li><li>“Ana Ekrana Ekle” ve ardından “Ekle” seçeneğini seç.</li></ol></div>
+<div id="iosHelp" hidden><strong>iPhone / iPad — bu sayfadan ayrılma</strong><ol><li>YEO sayfası Safari'de açık kalsın; başka siteye gitme.</li><li>Safari'nin Paylaş simgesine dokun (üstte veya altta olabilir).</li><li>“Ana Ekrana Ekle”yi seç. Görünmüyorsa “Eylemleri Düzenle” bölümünü kontrol et.</li><li>“Web Uygulaması Olarak Aç” seçeneğini açık bırakıp “Ekle”ye dokun.</li></ol><p>iPhone kurulum onayını Safari paylaş menüsünde ister. YEO seni başka bir sayfaya yönlendirmez.</p></div>
 </div></section>
 <details class="info info-details"><summary>Nasıl çalışır?</summary><p>Bu uygulama YEO'ya giriş kapısıdır. Test gönderimi, onay/red, fotoğraf-video yüklemesi ve kayıt işlemleri mevcut Google Apps Script, Drive ve E-Tablolar sisteminde sürer. Test gönderme ve onay işlemleri için internet bağlantısı gerekir. Taşeron kamerası mevcut test formunun içinden açılır.</p></details>
 <div class="share-row"><button id="copyLinkButton" class="share-button" type="button">YEO bağlantısını kopyala</button></div>
@@ -61,12 +61,11 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 const installButton=document.getElementById('installButton');
 const installStatus=document.getElementById('installStatus');
 const installHelp=document.getElementById('installHelp');
-const supportsNavigatorInstall=typeof navigator.install==='function';
 let deferredInstallPrompt=null;
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
 function showManualInstallHelp(){
  const ua=navigator.userAgent||'';
- const isIOS=/iphone|ipad|ipod/i.test(ua);
+ const isIOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
  const isAndroid=/android/i.test(ua);
  const desktopHelp=document.getElementById('desktopHelp');
  const androidHelp=document.getElementById('androidHelp');
@@ -74,7 +73,7 @@ function showManualInstallHelp(){
  desktopHelp.hidden=true;androidHelp.hidden=true;iosHelp.hidden=true;
  if(isIOS)iosHelp.hidden=false;else if(isAndroid)androidHelp.hidden=false;else desktopHelp.hidden=false;
  installHelp.classList.add('visible');
- installStatus.textContent='Bu tarayıcı doğrudan yükleme teklifi sağlamadı; cihazına uygun kurulum adımları aşağıda.';
+ installStatus.textContent=isIOS?'iPhone/iPad: Kurulum adımları bu ekranda. Safari seni başka bir sayfaya yönlendirmeyecek.':(isAndroid?'Android: Chrome menüsündeki “Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğini kullan.':'Bu tarayıcı doğrudan kurulum teklifi sağlamadı; bilgisayar için kurulum adımları aşağıda.');
 }
 function setInstalledState(){
  const installCard=document.querySelector('.install-card');
@@ -88,11 +87,10 @@ window.addEventListener('beforeinstallprompt',function(event){
 window.addEventListener('appinstalled',setInstalledState);
 installButton.addEventListener('click',async function(){
  if(isStandalone()){setInstalledState();return;}
- if(supportsNavigatorInstall){
-  try{await navigator.install();setInstalledState();}
-  catch(error){installStatus.textContent=error&&error.name==='AbortError'?'Kurulum iptal edildi. Yeniden denemek için düğmeye basabilirsin.':'Tarayıcı kurulumu başlatamadı. Alternatif adımları açtım.';showManualInstallHelp();}
-  return;
- }
+ const ua=navigator.userAgent||'';
+ const isIOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
+ // iOS uses Safari's native Add to Home Screen action; stay on this page.
+ if(isIOS){showManualInstallHelp();return;}
  if(deferredInstallPrompt){
   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
   try{
