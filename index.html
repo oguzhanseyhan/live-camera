@@ -808,7 +808,9 @@
         captureButton.textContent = 'Kaydı başlat';
       }
 
-      startCamera();
+      captureButton.disabled = false;
+      captureButton.textContent = 'Kamerayı aç';
+      setStatus('Kamerayı aç düğmesine dokun. iPhone’da izin sorulursa “İzin Ver” seç.')
     })();
   </script>
 </body>
