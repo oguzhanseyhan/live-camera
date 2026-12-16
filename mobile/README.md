@@ -2,25 +2,21 @@
 
 Ana uygulama bağlantısı: https://oguzhanseyhan.github.io/live-camera/mobile/
 
-Bu ekran YEO taşeron formu ve merkez mühendis paneline giriş kapısıdır. Form, kamera, fotoğraf/video aktarımı, onay/red ve kayıt işlemleri mevcut Google Apps Script, Drive ve E-Tablolar sisteminde devam eder.
+Bu uygulama taşeron test formu ve merkez mühendis paneline giriş kapısıdır. Test, kamera, fotoğraf/video aktarımı, onay/red ve kayıt işlemleri mevcut Google Apps Script, Drive ve E-Tablolar sisteminde kalır.
+
+## Resmî logo
+Uygulama, taşeron ve merkez sayfaları aynı YEO Teknoloji logo PNG'sini kullanır:
+https://www.greatplacetowork.com.tr/media/wn5bgpp3/yeo-teknoloji-enerji-ve-enduestri_tr1_tr_67f3d4f21d6ae45e71b4b2ec_logo.png
+
+Bu logo, YEO'nun kendi sitesinde yayımladığı 15.10.2025 sürümlü Energy and Energy Efficiency Policy belgesindeki amblemle karşılaştırılmıştır:
+https://yeo.com.tr/wp-content/uploads/2026/02/Energy-and-Energy-Efficiency-Policy.pdf
+
+Logonun görünümü mavi-gri dairesel zemin, beyaz stilize "yeo" ve "e" harfinde kırmızı detaydır. Önceki elle çizilmiş SVG ve PNG simgeleri artık PWA sayfasında, manifestte veya service worker önbelleğinde kullanılmaz.
 
 ## Kullanım
+- Taşeronlar Taşeron Test Formu bağlantısını açar.
+- Mühendisler Merkez Mühendis Panelini açar; PIN ve e-posta OTP doğrulaması mevcut merkez sisteminden yapılır.
+- YEO'yu bu cihaza yükle düğmesi destekleyen tarayıcılarda gerçek kurulum teklifini açar.
+- Ana YEO bağlantısı: https://oguzhanseyhan.github.io/live-camera/mobile/
 
-- Taşeronlar **Taşeron Test Formu** bağlantısını açar.
-- Mühendisler **Merkez Mühendis Paneli** bağlantısını açar; PIN ve e-posta OTP doğrulaması mevcut merkez sistemi tarafından yapılır.
-- **YEO'yu bu cihaza yükle** düğmesi destekleyen tarayıcılarda gerçek kurulum penceresini açar. Tarayıcı kurulum teklifi sunmazsa masaüstü Chrome için **Kısayol oluştur → Pencere olarak aç** yönergesini, Android için Chrome ana ekrana ekleme adımlarını ve iOS için Safari paylaşım adımlarını gösterir. Masaüstü kısayolu, tarayıcı yerel kurulum sunmadığında gerçek yerel PWA kurulumu değil, uygulama benzeri bir pencere kısayoludur.
-- **YEO bağlantısını kopyala** düğmesi çalışanlara gönderilecek ana bağlantıyı kopyalar.
-- YEO sunucu adresi merkezi olarak sabittir; taşeronların cihazlarında bağlantı/endpoint ayarı yapması gerekmez.
-- İnternet yokken yalnızca uygulama başlangıç kabuğu açılabilir. Test gönderimi ve merkez onay işlemleri internet bağlantısı gerektirir.
-
-## GitHub Pages yol güvenliği
-
-GitHub Pages proje adresi `/live-camera/` yolunu kullandığından PWA manifestindeki `id`, `start_url`, `scope` ve ikon yolları açıkça `/live-camera/mobile/` altında tanımlıdır. Kurulu uygulamanın yanlışlıkla `https://oguzhanseyhan.github.io/` köküne yönelmesi önlenir.
-
-`https://oguzhanseyhan.github.io/` bu projenin uygulama adresi değildir. Kullanılacak kalıcı bağlantı şudur:
-
-`https://oguzhanseyhan.github.io/live-camera/mobile/`
-
-Proje içindeki bulunamayan sayfalar için kök `404.html`, kullanıcıya YEO giriş bağlantısını gösterir. Bu 404 sayfası yalnızca bu GitHub Pages projesinin kapsamındaki hatalı yollar içindir.
-
-GitHub Actions statik kontrolleri HTML, JavaScript, manifest yolları, service worker ve ikonları doğrular. Bu kontroller tek başına gerçek bir telefon/Chrome kurulum penceresinin açıldığını veya Apps Script arka ucunun canlı çalıştığını kanıtlamaz.
+Logo görüntüsü ayrı bir HTTPS görsel sunucusundan çağrılır. Bu nedenle logo dosyasının gösterilmesi için internet gerekir; YEO'nun form ve onay akışları da internet bağlantısı gerektirir.
