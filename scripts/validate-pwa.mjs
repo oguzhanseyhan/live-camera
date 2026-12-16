@@ -30,6 +30,9 @@ for (const part of [
   'Kısayol oluştur',
   'Pencere olarak aç',
   'YEO bağlantısını kopyala',
+  'href="https://script.google.com"',
+  'href="https://script.googleusercontent.com"',
+  'href="https://docs.google.com"',
   backgroundUrl,
   'installCard.hidden=true'
 ]) {
