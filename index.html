@@ -407,20 +407,22 @@
 
           captureButton.disabled = false;
           stopButton.disabled = false;
+          captureButton.textContent = isPhoto ? 'Fotoğraf çek' : 'Kaydı başlat';
 
           if (isPhoto) {
-            setStatus('Kamera hazır. Ekipmanın tamamını ve bağlantıları kadraja al.');
+            setStatus('Kamera hazır. Fotoğraf çek düğmesine dokun.');
           } else if (silentVideoFallback) {
             setStatus('Kamera hazır. Mikrofon izni alınamadı; video sessiz kaydedilecek. En fazla 30 saniye.');
           } else {
-            setStatus('Kamera ve mikrofon hazır. Kayıt en fazla 30 saniyedir.');
+            setStatus('Kamera ve mikrofon hazır. Kaydı başlat düğmesine dokun.');
           }
         } catch (error) {
-          captureButton.disabled = true;
+          captureButton.disabled = false;
+          captureButton.textContent = 'Yeniden dene';
           stopButton.disabled = false;
 
           let reason = error && error.name ? error.name + ': ' : '';
-          let help = 'iPhone’da Safari > Ayarlar > Kamera iznini kontrol et. Kamera erişimini reddettiysen site izinlerini yeniden aç.';
+          let help = 'iPhone’da Ayarlar > Uygulamalar > Safari > Kamera ve Mikrofon bölümünü “Sor” veya “İzin Ver” yap. Safari sayfa menüsü > Web Sitesi Ayarları > Kamera iznini de kontrol et.';
           if (error && error.name === 'NotFoundError') help = 'Cihazda kullanılabilir kamera bulunamadı.';
           if (error && error.name === 'NotReadableError') help = 'Kamera başka bir uygulama tarafından kullanılıyor olabilir. Diğer kamera kullanan uygulamaları kapat.';
           setStatus('Kamera açılamadı: ' + reason + (error.message || error) + '\\n' + help);
@@ -735,11 +737,15 @@
       }
 
       captureButton.addEventListener('click', function() {
-        if (isPhoto) {
-          takePhoto();
-        } else {
-          startVideo();
+        // getUserMedia is requested only after a real user tap.
+        if (!stream) {
+          captureButton.disabled = false;
+      captureButton.textContent = 'Kamerayı aç';
+      setStatus('Kamerayı aç düğmesine dokun. iPhone’da izin sorulursa “İzin Ver” seç.');
+          return;
         }
+        if (isPhoto) takePhoto();
+        else startVideo();
       });
 
       stopButton.addEventListener('click', stopVideo);
