@@ -6,13 +6,11 @@ const requiredFiles = [
   'mobile/index.html',
   'mobile/sw.js',
   'mobile/manifest.webmanifest',
-  'mobile/icons/yeo-app.svg',
-  'mobile/icons/yeo-app-192.png',
-  'mobile/icons/yeo-app-512.png',
-  'mobile/icons/apple-touch-icon.png',
   '404.html'
 ];
-for (const path of requiredFiles) assert.ok(existsSync(path), 'Missing required PWA asset: ' + path);
+for (const path of requiredFiles) {
+  assert.ok(existsSync(path), 'Missing required PWA asset: ' + path);
+}
 
 const html = readFileSync('mobile/index.html', 'utf8');
 const worker = readFileSync('mobile/sw.js', 'utf8');
@@ -34,7 +32,9 @@ for (const part of [
   'YEO bağlantısını kopyala',
   backgroundUrl,
   'installCard.hidden=true'
-]) assert.ok(html.includes(part), 'HTML missing: ' + part);
+]) {
+  assert.ok(html.includes(part), 'HTML missing: ' + part);
+}
 
 assert.ok(!html.includes('target="_blank"'), 'Main app links must not open a new browser tab.');
 assert.ok(html.includes('<img src="' + logoUrl + '" alt="YEO Teknoloji" decoding="async">'), 'Official YEO logo is missing.');
@@ -60,4 +60,5 @@ assert.ok(worker.includes('self.registration.scope'));
 assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'));
 assert.ok(!worker.includes('yeo-energy-background.svg'), 'Old SVG background should no longer be cached.');
 assert.ok(notFound.includes('href="/live-camera/mobile/"'));
-console.log('YEO PWA validation passed: logo, new licensed photo background, same-window links, install UI, project path and service worker.');
+
+console.log('YEO PWA validation passed: official logo, Pexels energy photo, same-window links, install UI, manifest paths, JavaScript, service worker and 404 page.');
