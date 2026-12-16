@@ -38,7 +38,7 @@ for (const part of [
   backgroundUrl,
   'installCard.hidden=true',
   'Paylaş → Ana Ekrana Ekle → Ekle.',
-  'YEO Android kurulumu hazırlanıyor…'
+  'Bu Android tarayıcısı doğrudan kurulum penceresini desteklemiyor.'
 ]) {
   assert.ok(html.includes(part), 'HTML missing: ' + part);
 }
@@ -51,7 +51,7 @@ assert.ok(!html.includes("iPhone'a ana ekrana ekle"), 'The install label must no
 assert.ok(html.includes('beforeinstallprompt'), 'Android Chrome install event is missing.');
 assert.ok(html.includes('Paylaş → Ana Ekrana Ekle → Ekle.'), 'iOS install must use a short in-page instruction.');
 assert.ok(html.includes('installButton.hidden=true'), 'Android install button must wait for native install eligibility.');
-assert.ok(html.includes('YEO Android kurulumu hazırlanıyor'), 'Android install pending state is missing.');
+assert.ok(html.includes('Bu Android tarayıcısı doğrudan kurulum penceresini desteklemiyor.'), 'Android unsupported-browser state is missing.');
 assert.ok(!html.includes("Bu bağlantıyı Safari'de aç"), 'Do not redirect iPhone users to Safari.');
 assert.ok(html.includes('<img src="' + logoUrl + '" alt="YEO Teknoloji" decoding="async">'), 'Official YEO logo is missing.');
 assert.ok(html.includes('<link rel="icon" type="image/png" href="' + logoUrl + '">'), 'Favicon does not use the official logo.');
