@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'yeo-pwa-shell-v11';
+const CACHE_NAME = 'yeo-pwa-shell-v12';
 const APP_SHELL = [
   '/live-camera/mobile/',
   '/live-camera/mobile/index.html',

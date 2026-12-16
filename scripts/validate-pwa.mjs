@@ -44,7 +44,10 @@ for (const part of [
 }
 
 assert.ok(!html.includes('target="_blank"'), 'Main app links must not open a new browser tab.');
-assert.ok(!html.includes('navigator.install'), 'Do not use the unsupported Navigator.install API in the app install button.');
+assert.ok(html.includes('Navigator.prototype.install'), 'Web Install API feature detection is missing.');
+assert.ok(html.includes('await navigator.install()'), 'Direct install API call is missing.');
+assert.ok(html.includes("installButton.textContent='YEO uygulamasını indir'"), 'Install button must have one shared label for all platforms.');
+assert.ok(!html.includes("iPhone'a ana ekrana ekle"), 'The install label must not be iOS-specific.');
 assert.ok(html.includes('beforeinstallprompt'), 'Android Chrome install event is missing.');
 assert.ok(html.includes('Paylaş → Ana Ekrana Ekle → Ekle.'), 'iOS install must use a short in-page instruction.');
 assert.ok(html.includes('installButton.hidden=true'), 'Android install button must wait for native install eligibility.');
@@ -68,7 +71,7 @@ assert.equal(manifest.scope, '/live-camera/mobile/');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '192x192' && icon.type === 'image/png'));
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '512x512' && icon.type === 'image/png'));
-assert.ok(worker.includes('yeo-pwa-shell-v11'), 'Service worker cache version is incorrect.');
+assert.ok(worker.includes('yeo-pwa-shell-v12'), 'Service worker cache version is incorrect.');
 assert.ok(worker.includes('self.registration.scope'));
 assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'));
 assert.ok(!worker.includes('yeo-energy-background.svg'), 'Old SVG background should no longer be cached.');

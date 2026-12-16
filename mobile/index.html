@@ -42,13 +42,13 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 </nav>
 <div id="navigationStatus" class="install-status" role="status" aria-live="polite"></div>
 <section class="install-card" aria-labelledby="installTitle">
-<button id="installButton" class="install-button" type="button">YEO'yu bu cihaza yükle</button>
-<div id="installStatus" class="install-status" role="status" aria-live="polite">YEO'yu cihazına uygulama olarak ekle.</div>
+<button id="installButton" class="install-button" type="button" hidden>YEO uygulamasını indir</button>
+<div id="installStatus" class="install-status" role="status" aria-live="polite">YEO uygulamasını telefonuna veya bilgisayarına eklemek için dokun.</div>
 <div id="installHelp" class="install-help" aria-live="polite">
-<h2 id="installHelpTitle">YEO'yu uygulama olarak kullan</h2><p id="installHelpIntro">Bu tarayıcı şu anda doğrudan kurulum penceresi sunmadı. Aşağıdaki cihazına uygun yöntemi kullan.</p>
+<h2 id="installHelpTitle">YEO'yu uygulama olarak kullan</h2><p id="installHelpIntro">Kurulum yöntemi cihazına göre gösterilir.</p>
 <div id="desktopHelp" hidden><strong>Windows / Chrome</strong><ol><li>Chrome'un sağ üstündeki üç nokta menüsünü aç.</li><li><strong>Yayınla, kaydet ve paylaş → Kısayol oluştur</strong> yolunu seç.</li><li>Açılan pencerede <strong>“Pencere olarak aç”</strong> seçeneği varsa işaretle.</li><li><strong>Oluştur</strong> düğmesine bas. YEO masaüstüne ayrı pencerede açılan bir uygulama kısayolu olarak eklenir.</li></ol><p>Chrome doğrudan “YEO'yu yükle” penceresi sunarsa, gerçek PWA kurulumu için onu tercih et.</p></div>
-<div id="androidHelp" hidden><strong>Android</strong><p>Tarayıcı kurulum iznini verdiğinde bu düğme doğrudan yükleme onayını açar.</p></div>
-<div id="iosHelp" hidden><strong>iPhone / iPad</strong><p>Paylaş → Ana Ekrana Ekle → Ekle. Son onayı Apple ister; YEO seni başka bir sayfaya göndermez.</p></div>
+<div id="androidHelp" hidden><strong>Android</strong><p>Doğrudan kurulum penceresi sunulmuyorsa Chrome menüsünden “Uygulamayı yükle” seçeneğini kullan. YEO bağlantısı aynı ekranda kalır.</p></div>
+<div id="iosHelp" hidden><strong>iPhone</strong><p>Paylaş → Ana Ekrana Ekle → Ekle. Son onayı Apple ister; başka sayfaya yönlendirme yoktur.</p></div>
 </div></section>
 <details class="info info-details"><summary>Nasıl çalışır?</summary><p>Bu uygulama YEO'ya giriş kapısıdır. Test gönderimi, onay/red, fotoğraf-video yüklemesi ve kayıt işlemleri mevcut Google Apps Script, Drive ve E-Tablolar sisteminde sürer. Test gönderme ve onay işlemleri için internet bağlantısı gerekir. Taşeron kamerası mevcut test formunun içinden açılır.</p></details>
 <div class="share-row"><button id="copyLinkButton" class="share-button" type="button">YEO bağlantısını kopyala</button></div>
@@ -61,25 +61,26 @@ h1{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:0 0 10px}.intro{color:
 const installButton=document.getElementById('installButton');
 const installStatus=document.getElementById('installStatus');
 const installHelp=document.getElementById('installHelp');
+const supportsWebInstall=typeof Navigator!=='undefined'&&typeof Navigator.prototype.install==='function';
+const initialUA=navigator.userAgent||'';
+const isIOS=/iphone|ipad|ipod/i.test(initialUA)||(/macintosh/i.test(initialUA)&&Number(navigator.maxTouchPoints||0)>1);
+const isAndroid=/android/i.test(initialUA);
 let deferredInstallPrompt=null;
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
 function showManualInstallHelp(){
- const ua=navigator.userAgent||'';
- const isIOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
- const isAndroid=/android/i.test(ua);
  const desktopHelp=document.getElementById('desktopHelp');
  const androidHelp=document.getElementById('androidHelp');
  const iosHelp=document.getElementById('iosHelp');
  desktopHelp.hidden=true;androidHelp.hidden=true;iosHelp.hidden=true;
  if(isIOS){
   iosHelp.hidden=false;installHelp.classList.add('visible');
-  installStatus.textContent='iPhone kurulumu: Paylaş → Ana Ekrana Ekle → Ekle.';
+  installStatus.textContent='iPhone: Paylaş → Ana Ekrana Ekle → Ekle.';
  }else if(isAndroid){
-  installHelp.classList.remove('visible');
-  installStatus.textContent='Android yükleme penceresi bu tarayıcıdan henüz gelmedi. Chrome veya Samsung Internet kurulum için hazır gördüğünde düğme doğrudan onay penceresini açar.';
+  androidHelp.hidden=false;installHelp.classList.add('visible');
+  installStatus.textContent='Android: Tarayıcı kurulum menüsünü gösteriyor.';
  }else{
   desktopHelp.hidden=false;installHelp.classList.add('visible');
-  installStatus.textContent='Bilgisayarda kurulum seçeneğini Chrome veya Edge sunar.';
+  installStatus.textContent='Bilgisayar kurulumu tarayıcı tarafından onaylanır.';
  }
 }
 function setInstalledState(){
@@ -89,31 +90,46 @@ function setInstalledState(){
 window.addEventListener('beforeinstallprompt',function(event){
  event.preventDefault();
  deferredInstallPrompt=event;
- installHelp.classList.remove('visible');
  installButton.hidden=false;
- installButton.textContent="YEO'yu yükle";
- installStatus.textContent='Kurulum hazır. Dokunduğunda telefonun kendi yükleme onayı açılacak.';
+ installButton.textContent='YEO uygulamasını indir';
+ installStatus.textContent='Kurulum hazır. Dokunduğunda telefonun kendi yükleme penceresi açılacak.';
+ installHelp.classList.remove('visible');
 });
 window.addEventListener('appinstalled',setInstalledState);
 installButton.addEventListener('click',async function(){
  if(isStandalone()){setInstalledState();return;}
- const ua=navigator.userAgent||'';
- const isIOS=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
- if(isIOS){showManualInstallHelp();return;}
- if(deferredInstallPrompt){
-  const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
-  try{
+ installButton.setAttribute('aria-disabled','true');
+ try{
+  if(isIOS){
+   showManualInstallHelp();
+   return;
+  }
+  if(supportsWebInstall){
+   await navigator.install();
+   installStatus.textContent='YEO uygulaması yüklendi veya açıldı.';
+   installStatus.tabIndex=-1;installStatus.focus();installButton.hidden=true;
+   return;
+  }
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;deferredInstallPrompt=undefined;
    await promptEvent.prompt();
    const choice=await promptEvent.userChoice;
-   if(choice&&choice.outcome==='accepted')installStatus.textContent='YEO yükleme işlemi onaylandı.';
-   else installStatus.textContent='Yükleme iptal edildi. Kurulum düğmesi yeniden hazır olduğunda tekrar deneyebilirsin.';
-  }catch(error){
-   installStatus.textContent='Tarayıcı bu anda kurulum penceresini açamadı.';
-   console.warn('[YEO PWA] Install prompt failed:',error);
+   installStatus.textContent=choice&&choice.outcome==='accepted'?'YEO kurulumu onaylandı.':'Kurulum iptal edildi.';
+   if(!deferredInstallPrompt){installStatus.tabIndex=-1;installStatus.focus();installButton.hidden=true;}
+   return;
   }
-  return;
+  showManualInstallHelp();
+ }catch(error){
+  if(error&&error.name==='AbortError'){
+   installStatus.textContent='Kurulum iptal edildi veya tarayıcı kurulumu uygun görmedi.';
+  }else{
+   installStatus.textContent='Tarayıcı kurulum penceresini açamadı.';
+   console.warn('[YEO PWA] Install failed:',error);
+   if(isIOS)showManualInstallHelp();
+  }
+ }finally{
+  installButton.removeAttribute('aria-disabled');
  }
- showManualInstallHelp();
 });
 
 // Tek dokunuşta tek navigasyon başlat; yavaş bağlantıda art arda basılarak yinelenen istek oluşmasın.
@@ -157,18 +173,23 @@ document.getElementById('copyLinkButton').addEventListener('click',async functio
  try{await navigator.clipboard.writeText(appUrl);copyStatus.textContent='YEO bağlantısı kopyalandı. Artık çalışanlara gönderebilirsin.';}
  catch(error){copyStatus.textContent='Bağlantı: '+appUrl;}
 });
-const initialUA=navigator.userAgent||'';
-const initialIOS=/iphone|ipad|ipod/i.test(initialUA)||(/macintosh/i.test(initialUA)&&Number(navigator.maxTouchPoints||0)>1);
-const initialAndroid=/android/i.test(initialUA);
-if(isStandalone())setInstalledState();
-else if(initialIOS){
+if(isStandalone()){
+ setInstalledState();
+}else if(isIOS){
  installButton.hidden=false;
- installButton.textContent="iPhone'a ana ekrana ekle";
- installStatus.textContent='Kurulum Apple tarafından tarayıcının Paylaş menüsünde onaylanır.';
-}else if(initialAndroid){
+ installButton.textContent='YEO uygulamasını indir';
+ installStatus.textContent='YEO uygulamasını telefonuna eklemek için dokun.';
+}else if(supportsWebInstall||deferredInstallPrompt){
+ installButton.hidden=false;
+ installButton.textContent='YEO uygulamasını indir';
+ installStatus.textContent='Tek dokunuşla telefonunun kurulum penceresini aç.';
+}else if(isAndroid){
  installButton.hidden=true;
- installStatus.textContent='YEO Android kurulumu hazırlanıyor…';
-}else{installButton.hidden=false;}
+ installStatus.textContent='Bu Android tarayıcısı doğrudan kurulum penceresini desteklemiyor. YEO bağlantısı normal şekilde kullanılabilir.';
+}else{
+ installButton.hidden=false;
+ installButton.textContent='YEO uygulamasını indir';
+}
 if('serviceWorker'in navigator)window.addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(error){console.error('[YEO PWA] Service worker kaydı başarısız:',error);});
 });
