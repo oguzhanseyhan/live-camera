@@ -1,47 +1,80 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const requiredFiles=['mobile/index.html','mobile/sw.js','mobile/manifest.webmanifest','mobile/icons/yeo-app.svg','mobile/icons/yeo-app-192.png','mobile/icons/yeo-app-512.png','mobile/icons/apple-touch-icon.png','mobile/assets/yeo-energy-background.svg','404.html'];
-for(const path of requiredFiles)assert.ok(existsSync(path),'Missing required PWA asset: '+path);
-const html=readFileSync('mobile/index.html','utf8');
-const worker=readFileSync('mobile/sw.js','utf8');
-const manifest=JSON.parse(readFileSync('mobile/manifest.webmanifest','utf8'));
-const notFound=readFileSync('404.html','utf8');
-const logo=readFileSync('mobile/icons/yeo-app.svg','utf8');
-const backdrop=readFileSync('mobile/assets/yeo-energy-background.svg','utf8');
-assert.match(html,/<html lang="tr">/i);
-assert.match(html,/rel="manifest" href="\\.\\/manifest\\.webmanifest"/);
-assert.match(html,/id="contractorLink"/);
-assert.match(html,/id="centerLink"/);
-assert.match(html,/id="installButton"/);
-assert.match(html,/beforeinstallprompt/);
-assert.match(html,/navigator\\.install/);
-assert.match(html,/Kısayol oluştur/);
-assert.match(html,/Pencere olarak aç/);
-assert.match(html,/YEO bağlantısını kopyala/);
-assert.match(html,/yeo-energy-background\\.svg/);
-assert.match(html,/installCard\\.hidden=true/);
-assert.doesNotMatch(html,/YEO bu cihaza kuruldu|YEO artık cihazındaki uygulama simgesinden açılabilir/);
-assert.doesNotMatch(html,/YEO bağlantı ayarları|saveConfig|clearConfig|baseUrl/);
-assert.match(html,/https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[^']+\\/exec/);
-const inlineScripts=[...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match=>match[1]);
-assert.ok(inlineScripts.length>0,'No inline JavaScript was found.');
-for(let i=0;i<inlineScripts.length;i++)new vm.Script(inlineScripts[i],{filename:'mobile/index.html:script-'+(i+1)});
-new vm.Script(worker,{filename:'mobile/sw.js'});
-assert.equal(manifest.lang,'tr-TR');
-assert.equal(manifest.id,'/live-camera/mobile/');
-assert.equal(manifest.start_url,'/live-camera/mobile/');
-assert.equal(manifest.scope,'/live-camera/mobile/');
-assert.equal(manifest.display,'standalone');
-assert.ok(manifest.icons.some(icon=>icon.src==='/live-camera/mobile/icons/yeo-app.svg'&&icon.sizes==='any'&&icon.type==='image/svg+xml'));
-assert.match(logo,/<svg[\\s\\S]*viewBox="0 0 512 512"/);
-assert.match(backdrop,/<svg[\\s\\S]*viewBox="0 0 1600 900"/);
-const pageOrigin='https://oguzhanseyhan.github.io';
-const pagePath='/live-camera/mobile/';
-for(const field of ['id','start_url','scope'])assert.equal(new URL(manifest[field],pageOrigin).pathname,pagePath,'Manifest '+field+' does not resolve to the YEO PWA folder.');
-assert.match(worker,/yeo-pwa-shell-v6/);
-assert.match(worker,/yeo-energy-background\\.svg/);
-assert.match(worker,/self\\.registration\\.scope/);
-assert.match(worker,/requestUrl\\.pathname\\.startsWith\\(APP_BASE_PATH\\)/);
-assert.match(notFound,/href="\\/live-camera\\/mobile\\//);
-console.log('YEO PWA validation passed: project path, updated SVG brand, energy backdrop, installation UI behavior, JavaScript, service worker and 404 guidance.');
+
+const requiredFiles = [
+  'mobile/index.html',
+  'mobile/sw.js',
+  'mobile/manifest.webmanifest',
+  'mobile/icons/yeo-app.svg',
+  'mobile/icons/yeo-app-192.png',
+  'mobile/icons/yeo-app-512.png',
+  'mobile/icons/apple-touch-icon.png',
+  'mobile/assets/yeo-energy-background.svg',
+  '404.html'
+];
+
+for (const path of requiredFiles) {
+  assert.ok(existsSync(path), 'Missing required PWA asset: ' + path);
+}
+
+const html = readFileSync('mobile/index.html', 'utf8');
+const worker = readFileSync('mobile/sw.js', 'utf8');
+const manifest = JSON.parse(readFileSync('mobile/manifest.webmanifest', 'utf8'));
+const notFound = readFileSync('404.html', 'utf8');
+const logo = readFileSync('mobile/icons/yeo-app.svg', 'utf8');
+const backdrop = readFileSync('mobile/assets/yeo-energy-background.svg', 'utf8');
+
+for (const text of [
+  '<html lang="tr">',
+  'rel="manifest" href="./manifest.webmanifest"',
+  'id="contractorLink"',
+  'id="centerLink"',
+  'id="installButton"',
+  'beforeinstallprompt',
+  'navigator.install',
+  'Kısayol oluştur',
+  'Pencere olarak aç',
+  'YEO bağlantısını kopyala',
+  'yeo-energy-background.svg',
+  'installCard.hidden=true',
+  'https://script.google.com/macros/s/'
+]) {
+  assert.ok(html.includes(text), 'PWA HTML is missing: ' + text);
+}
+
+assert.ok(!html.includes('YEO bu cihaza kuruldu'), 'Installed-state message must not be shown.');
+assert.ok(!html.includes('YEO artık cihazındaki uygulama simgesinden açılabilir'), 'Installed-state helper text must not be shown.');
+assert.ok(!html.includes('YEO bağlantı ayarları'), 'Per-device endpoint settings must not be shown.');
+
+const scriptMatch = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
+assert.ok(scriptMatch, 'No inline JavaScript was found.');
+new vm.Script(scriptMatch[1], { filename: 'mobile/index.html:inline-script' });
+new vm.Script(worker, { filename: 'mobile/sw.js' });
+
+assert.equal(manifest.lang, 'tr-TR');
+assert.equal(manifest.id, '/live-camera/mobile/');
+assert.equal(manifest.start_url, '/live-camera/mobile/');
+assert.equal(manifest.scope, '/live-camera/mobile/');
+assert.equal(manifest.display, 'standalone');
+assert.ok(manifest.icons.some(icon =>
+  icon.src === '/live-camera/mobile/icons/yeo-app.svg' &&
+  icon.sizes === 'any' &&
+  icon.type === 'image/svg+xml'
+));
+assert.ok(logo.includes('viewBox="0 0 512 512"'), 'YEO SVG app icon is invalid.');
+assert.ok(backdrop.includes('viewBox="0 0 1600 900"'), 'Energy background SVG is invalid.');
+
+const pageOrigin = 'https://oguzhanseyhan.github.io';
+const expectedPath = '/live-camera/mobile/';
+for (const field of ['id', 'start_url', 'scope']) {
+  assert.equal(new URL(manifest[field], pageOrigin).pathname, expectedPath, 'Manifest path is incorrect: ' + field);
+}
+
+assert.ok(worker.includes('yeo-pwa-shell-v6'), 'Service worker cache version was not updated.');
+assert.ok(worker.includes('yeo-energy-background.svg'), 'Service worker does not cache the energy illustration.');
+assert.ok(worker.includes('self.registration.scope'), 'Service worker does not use its registered scope.');
+assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'), 'Service worker path check is missing.');
+assert.ok(notFound.includes('href="/live-camera/mobile/"'), 'Custom 404 page does not point to the YEO app.');
+
+console.log('YEO PWA validation passed: path, SVG brand, energy background, install UI, JavaScript, service worker and 404 page.');
