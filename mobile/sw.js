@@ -1,10 +1,10 @@
 'use strict';
-const CACHE_NAME = 'yeo-pwa-shell-v13';
+const CACHE_NAME = 'yeo-pwa-shell-v14';
 const APP_SHELL = [
   '/live-camera/mobile/',
   '/live-camera/mobile/index.html',
   '/live-camera/mobile/manifest.webmanifest',
-  '/live-camera/mobile/assets/yeo-energy-background.svg',
+  '/live-camera/mobile/assets/yeo-original-background.webp',
 ];
 const APP_SCOPE_URL = new URL(self.registration.scope);
 const APP_BASE_PATH = APP_SCOPE_URL.pathname;
