@@ -17,7 +17,7 @@ const worker = readFileSync('mobile/sw.js', 'utf8');
 const manifest = JSON.parse(readFileSync('mobile/manifest.webmanifest', 'utf8'));
 const notFound = readFileSync('404.html', 'utf8');
 const logoUrl = 'https://www.greatplacetowork.com.tr/media/wn5bgpp3/yeo-teknoloji-enerji-ve-enduestri_tr1_tr_67f3d4f21d6ae45e71b4b2ec_logo.png';
-const backgroundUrl = 'https://oguzhanseyhan.github.io/live-camera/mobile/assets/yeo-energy-background.svg';
+const backgroundUrl = 'https://oguzhanseyhan.github.io/live-camera/mobile/assets/yeo-original-background.webp';
 
 for (const part of [
   '<html lang="tr">',
@@ -74,11 +74,11 @@ assert.equal(manifest.scope, '/live-camera/mobile/');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '192x192' && icon.type === 'image/png'));
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '512x512' && icon.type === 'image/png'));
-assert.ok(worker.includes('yeo-pwa-shell-v13'), 'Service worker cache version is incorrect.');
-assert.ok(worker.includes('/live-camera/mobile/assets/yeo-energy-background.svg'), 'YEO background must be included in the app-shell cache.');
+assert.ok(worker.includes('yeo-pwa-shell-v14'), 'Service worker cache version is incorrect.');
+assert.ok(worker.includes('/live-camera/mobile/assets/yeo-original-background.webp'), 'Original YEO photo must be included in the app-shell cache.');
 assert.ok(worker.includes('self.registration.scope'));
 assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'));
 assert.ok(!worker.includes('images.pexels.com'), 'Service worker must not rely on a remote Pexels image.');
 assert.ok(notFound.includes('href="/live-camera/mobile/"'));
 
-console.log('YEO PWA validation passed: official logo, local preloaded YEO energy background, same-window links, install UI, manifest paths, JavaScript, service-worker background cache and 404 page.');
+console.log('YEO PWA validation passed: official logo, original preloaded YEO WebP photo, same-window links, install UI, manifest paths, JavaScript, service-worker photo cache and 404 page.');
