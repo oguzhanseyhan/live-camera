@@ -17,7 +17,7 @@ const worker = readFileSync('mobile/sw.js', 'utf8');
 const manifest = JSON.parse(readFileSync('mobile/manifest.webmanifest', 'utf8'));
 const notFound = readFileSync('404.html', 'utf8');
 const logoUrl = 'https://www.greatplacetowork.com.tr/media/wn5bgpp3/yeo-teknoloji-enerji-ve-enduestri_tr1_tr_67f3d4f21d6ae45e71b4b2ec_logo.png';
-const backgroundUrl = 'https://images.pexels.com/photos/35105427/pexels-photo-35105427.jpeg?cs=srgb&dl=pexels-quang-nguyen-vinh-222549-35105427.jpg&fm=jpg';
+const backgroundUrl = 'https://oguzhanseyhan.github.io/live-camera/mobile/assets/yeo-energy-background.svg';
 
 for (const part of [
   '<html lang="tr">',
@@ -36,6 +36,8 @@ for (const part of [
   'href="https://script.googleusercontent.com"',
   'href="https://docs.google.com"',
   backgroundUrl,
+  'rel="preload" as="image"',
+  'fetchpriority="high"',
   'installCard.hidden=true',
   'Paylaş → Ana Ekrana Ekle → Ekle.',
   'Bu Android tarayıcısı doğrudan kurulum penceresini desteklemiyor.'
@@ -43,6 +45,7 @@ for (const part of [
   assert.ok(html.includes(part), 'HTML missing: ' + part);
 }
 
+assert.ok(!html.includes('images.pexels.com'), 'Main app must not depend on the remote Pexels background.');
 assert.ok(!html.includes('target="_blank"'), 'Main app links must not open a new browser tab.');
 assert.ok(html.includes('Navigator.prototype.install'), 'Web Install API feature detection is missing.');
 assert.ok(html.includes('await navigator.install()'), 'Direct install API call is missing.');
@@ -71,10 +74,11 @@ assert.equal(manifest.scope, '/live-camera/mobile/');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '192x192' && icon.type === 'image/png'));
 assert.ok(manifest.icons.some(icon => icon.src === logoUrl && icon.sizes === '512x512' && icon.type === 'image/png'));
-assert.ok(worker.includes('yeo-pwa-shell-v12'), 'Service worker cache version is incorrect.');
+assert.ok(worker.includes('yeo-pwa-shell-v13'), 'Service worker cache version is incorrect.');
+assert.ok(worker.includes('/live-camera/mobile/assets/yeo-energy-background.svg'), 'YEO background must be included in the app-shell cache.');
 assert.ok(worker.includes('self.registration.scope'));
 assert.ok(worker.includes('requestUrl.pathname.startsWith(APP_BASE_PATH)'));
-assert.ok(!worker.includes('yeo-energy-background.svg'), 'Old SVG background should no longer be cached.');
+assert.ok(!worker.includes('images.pexels.com'), 'Service worker must not rely on a remote Pexels image.');
 assert.ok(notFound.includes('href="/live-camera/mobile/"'));
 
-console.log('YEO PWA validation passed: official logo, Pexels energy photo, same-window links, install UI, manifest paths, JavaScript, service worker and 404 page.');
+console.log('YEO PWA validation passed: official logo, local preloaded YEO energy background, same-window links, install UI, manifest paths, JavaScript, service-worker background cache and 404 page.');
