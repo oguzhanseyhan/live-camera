@@ -6,12 +6,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch-and-package:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
       - name: Download original Pexels photo as optimized WebP
         shell: bash
         run: |
@@ -23,6 +25,21 @@ jobs:
           test -s yeo-background.webp
           test "$(wc -c < yeo-background.webp)" -gt 10000
           test "$(wc -c < yeo-background.webp)" -lt 1200000
+      - name: Add optimized photo to YEO assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p mobile/assets
+          cp yeo-background.webp mobile/assets/yeo-original-background.webp
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mobile/assets/yeo-original-background.webp
+          if git diff --cached --quiet; then
+            echo "Optimized background already exists; no asset commit needed."
+          else
+            git commit -m "Add optimized original YEO background photo"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Upload optimized image artifact
         uses: actions/upload-artifact@v4
         with:
