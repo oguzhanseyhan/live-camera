@@ -1,0 +1,32 @@
+name: Prepare original YEO background
+on:
+  push:
+    paths:
+      - ".github/workflows/prepare-yeo-background.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download original Pexels photo as optimized WebP
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://images.pexels.com/photos/35105427/pexels-photo-35105427/free-photo-of-renewable-energy-landscape-with-solar-panels.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&fm=webp&h=1067&q=78&w=1600" \
+            --output yeo-background.webp
+          file yeo-background.webp
+          test -s yeo-background.webp
+          test "$(wc -c < yeo-background.webp)" -gt 10000
+          test "$(wc -c < yeo-background.webp)" -lt 1200000
+      - name: Upload optimized image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yeo-original-background-webp
+          path: yeo-background.webp
+          if-no-files-found: error
+          retention-days: 2
